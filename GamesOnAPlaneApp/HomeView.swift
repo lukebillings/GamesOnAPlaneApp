@@ -23,11 +23,21 @@ struct HomeView: View {
                 .ignoresSafeArea()
 
             Group {
-                if selectedMenuTab == .games {
-                    GamesView()
-                } else {
+                switch selectedMenuTab {
+                case .home, .shop:
                     homeContent
+                case .games:
+                    GamesView()
+                case .settings:
+                    SettingsView()
                 }
+            }
+
+            VStack(spacing: 0) {
+                if selectedMenuTab == .home || selectedMenuTab == .shop {
+                    TopMenuBar(starScore: 800)
+                }
+                Spacer()
             }
 
             VStack {
@@ -43,7 +53,7 @@ struct HomeView: View {
                 .font(.system(size: 28, weight: .bold))
                 .foregroundColor(.primary)
                 .frame(maxWidth: 200)
-                .padding(.top, 16)
+                .padding(.top, 52)
 
             Spacer(minLength: 60)
 

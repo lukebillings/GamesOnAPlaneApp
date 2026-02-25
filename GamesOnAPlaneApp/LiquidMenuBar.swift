@@ -8,15 +8,15 @@ import SwiftUI
 enum LiquidMenuTab: String, CaseIterable {
     case home = "Home"
     case games = "Games"
+    case shop = "Shop"
     case settings = "Settings"
-    case options = "Options"
 
     var icon: String {
         switch self {
         case .home: return "house.fill"
         case .games: return "gamecontroller.fill"
+        case .shop: return "bag.fill"
         case .settings: return "gearshape.fill"
-        case .options: return "slider.horizontal.3"
         }
     }
 
