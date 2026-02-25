@@ -87,8 +87,10 @@ struct DestinationDashView: View {
                         .onAppear {
                             popScale = 1
                             popOpacity = 1
-                            let generator = UIImpactFeedbackGenerator(style: .light)
-                            generator.impactOccurred()
+                            if UserDefaults.standard.object(forKey: "hapticFeedbackEnabled") as? Bool ?? true {
+                                let generator = UIImpactFeedbackGenerator(style: .light)
+                                generator.impactOccurred()
+                            }
                             withAnimation(.spring(response: 0.2, dampingFraction: 0.5)) {
                                 popScale = 1.6
                             }

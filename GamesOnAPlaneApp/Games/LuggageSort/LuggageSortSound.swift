@@ -21,6 +21,7 @@ enum LuggageSortSound {
 
     /// Haptic when user selects a piece in the tray.
     static func pieceSelected() {
+        guard UserDefaults.standard.object(forKey: "hapticFeedbackEnabled") as? Bool ?? true else { return }
         let gen = UISelectionFeedbackGenerator()
         gen.prepare()
         gen.selectionChanged()
@@ -28,6 +29,7 @@ enum LuggageSortSound {
 
     /// Haptic when a piece is dropped into place on the grid.
     static func pieceDropped() {
+        guard UserDefaults.standard.object(forKey: "hapticFeedbackEnabled") as? Bool ?? true else { return }
         let gen = UIImpactFeedbackGenerator(style: .medium)
         gen.prepare()
         gen.impactOccurred()

@@ -10,6 +10,7 @@ struct SettingsView: View {
     @AppStorage("useDarkMode") private var useDarkMode = false
     @AppStorage("notificationsEnabled") private var notificationsEnabled = true
     @AppStorage("soundEffectsEnabled") private var soundEffectsEnabled = true
+    @AppStorage("hapticFeedbackEnabled") private var hapticFeedbackEnabled = true
     @Environment(\.requestReview) private var requestReview
     @Environment(\.openURL) private var openURL
 
@@ -26,30 +27,27 @@ struct SettingsView: View {
                 .padding(.top, 20)
                 .padding(.bottom, 16)
 
-            ScrollView {
-                VStack(spacing: 0) {
-                    SettingsSection(title: "Appearance") {
-                        SettingsRow(icon: "moon.fill", title: "Dark mode") {
-                            Toggle("", isOn: $useDarkMode)
-                                .labelsHidden()
-                        }
+            List {
+                Section("Preferences") {
+                    SettingsRow(icon: "moon.fill", title: "Dark mode") {
+                        Toggle("", isOn: $useDarkMode)
+                            .labelsHidden()
                     }
-
-                    SettingsSection(title: "Notifications") {
-                        SettingsRow(icon: "bell.fill", title: "Notifications") {
-                            Toggle("", isOn: $notificationsEnabled)
-                                .labelsHidden()
-                        }
+                    SettingsRow(icon: "bell.fill", title: "Notifications") {
+                        Toggle("", isOn: $notificationsEnabled)
+                            .labelsHidden()
                     }
-
-                    SettingsSection(title: "Sound") {
-                        SettingsRow(icon: "speaker.wave.2.fill", title: "Sound effects") {
-                            Toggle("", isOn: $soundEffectsEnabled)
-                                .labelsHidden()
-                        }
+                    SettingsRow(icon: "speaker.wave.2.fill", title: "Sound effects") {
+                        Toggle("", isOn: $soundEffectsEnabled)
+                            .labelsHidden()
                     }
+                    SettingsRow(icon: "hand.tap.fill", title: "Haptic feedback") {
+                        Toggle("", isOn: $hapticFeedbackEnabled)
+                            .labelsHidden()
+                    }
+                }
 
-                    SettingsSection(title: "Support") {
+                Section("Support") {
                         ShareLink(
                             item: appShareURL,
                             subject: Text("Games on a Plane"),
@@ -74,27 +72,26 @@ struct SettingsView: View {
                         }
                         .buttonStyle(.plain)
                         .foregroundColor(.primary)
-                    }
-
-                    SettingsSection(title: "Legal") {
-                        SettingsRow(icon: "doc.text.fill", title: "Terms and conditions") {
-                            Image(systemName: "chevron.right")
-                                .font(.system(size: 14, weight: .semibold))
-                                .foregroundColor(.secondary)
-                        }
-                        .onTapGesture { openURL(termsURL) }
-
-                        SettingsRow(icon: "hand.raised.fill", title: "Privacy policy") {
-                            Image(systemName: "chevron.right")
-                                .font(.system(size: 14, weight: .semibold))
-                                .foregroundColor(.secondary)
-                        }
-                        .onTapGesture { openURL(privacyURL) }
-                    }
                 }
-                .padding(.horizontal, 20)
-                .padding(.bottom, 100)
+
+                Section("Legal") {
+                    SettingsRow(icon: "doc.text.fill", title: "Terms and conditions") {
+                        Image(systemName: "chevron.right")
+                            .font(.system(size: 14, weight: .semibold))
+                            .foregroundColor(.secondary)
+                    }
+                    .onTapGesture { openURL(termsURL) }
+
+                    SettingsRow(icon: "hand.raised.fill", title: "Privacy policy") {
+                        Image(systemName: "chevron.right")
+                            .font(.system(size: 14, weight: .semibold))
+                            .foregroundColor(.secondary)
+                    }
+                    .onTapGesture { openURL(privacyURL) }
+                }
             }
+            .listStyle(.insetGrouped)
+            .scrollContentBackground(.hidden)
         }
         .background(Color(uiColor: .systemGroupedBackground))
     }
