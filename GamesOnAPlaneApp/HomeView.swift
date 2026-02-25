@@ -49,11 +49,17 @@ struct HomeView: View {
 
     private var homeContent: some View {
         VStack(spacing: 0) {
-            Text("Where would you like to go?")
-                .font(.system(size: 28, weight: .bold))
-                .foregroundColor(.primary)
-                .frame(maxWidth: 200)
-                .padding(.top, 52)
+            VStack(alignment: .leading, spacing: 4) {
+                Text("👋 Hi Bob!")
+                    .font(.system(size: 28, weight: .bold))
+                    .foregroundColor(.primary)
+                Text("Where to?")
+                    .font(.system(size: 22, weight: .medium))
+                    .foregroundColor(.secondary)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.leading, 24)
+            .padding(.top, 52)
 
             Spacer(minLength: 60)
 
