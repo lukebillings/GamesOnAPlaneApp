@@ -1,0 +1,233 @@
+//
+//  CloudCanvasView.swift
+//  GamesOnAPlaneApp
+//
+//  Free-draw canvas with colors, brush types, and pencil types.
+//
+
+import SwiftUI
+
+// MARK: - Drawing tool types
+
+enum CanvasToolType: String, CaseIterable, Identifiable {
+    case pencil = "Pencil"
+    case brush = "Brush"
+    case marker = "Marker"
+
+    var id: String { rawValue }
+
+    var lineWidth: CGFloat {
+        switch self {
+        case .pencil: return 2
+        case .brush: return 8
+        case .marker: return 16
+        }
+    }
+
+    var opacity: Double {
+        switch self {
+        case .pencil: return 1
+        case .brush: return 1
+        case .marker: return 0.5
+        }
+    }
+
+    var lineCap: CGLineCap {
+        switch self {
+        case .pencil: return .round
+        case .brush: return .round
+        case .marker: return .round
+        }
+    }
+
+    var icon: String {
+        switch self {
+        case .pencil: return "pencil.tip"
+        case .brush: return "paintbrush.fill"
+        case .marker: return "highlighter"
+        }
+    }
+}
+
+// MARK: - Stroke model
+
+struct DrawStroke: Identifiable {
+    let id = UUID()
+    var points: [CGPoint]
+    var color: Color
+    var lineWidth: CGFloat
+    var opacity: Double
+    var lineCap: CGLineCap
+}
+
+// MARK: - Canvas colors
+
+private let canvasColors: [Color] = [
+    .black, .white, .red, .orange, .yellow, .green, .mint, .teal,
+    .cyan, .blue, .indigo, .purple, .pink, .brown, .gray
+]
+
+// MARK: - Cloud Canvas View
+
+struct CloudCanvasView: View {
+    var onMessage: ((String) -> Void)?
+
+    @State private var strokes: [DrawStroke] = []
+    @State private var currentStroke: DrawStroke?
+    @State private var selectedColor: Color = .blue
+    @State private var selectedTool: CanvasToolType = .brush
+    @State private var showClearConfirm = false
+
+    var body: some View {
+        VStack(spacing: 0) {
+            toolBar
+            canvasArea
+            colorBar
+        }
+        .padding(.vertical, 8)
+        .confirmationDialog("Clear sky?", isPresented: $showClearConfirm) {
+            Button("Clear", role: .destructive) { clearCanvas() }
+            Button("Cancel", role: .cancel) { }
+        } message: {
+            Text("Erase everything on the canvas?")
+        }
+    }
+
+    private var toolBar: some View {
+        HStack(spacing: 12) {
+            ForEach(CanvasToolType.allCases) { tool in
+                Button {
+                    selectedTool = tool
+                } label: {
+                    Image(systemName: tool.icon)
+                        .font(.system(size: 22, weight: .medium))
+                        .foregroundColor(selectedTool == tool ? .white : .primary)
+                        .frame(width: 44, height: 44)
+                        .background(
+                            Circle()
+                                .fill(selectedTool == tool ? selectedColor : Color.primary.opacity(0.12))
+                        )
+                }
+                .buttonStyle(.plain)
+            }
+            Spacer()
+            Button {
+                showClearConfirm = true
+            } label: {
+                Label("Clear", systemImage: "trash")
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundColor(.red)
+            }
+        }
+        .padding(.horizontal, 16)
+        .padding(.bottom, 8)
+    }
+
+    private var canvasArea: some View {
+        GeometryReader { geo in
+            ZStack {
+                // Sky-style background
+                RoundedRectangle(cornerRadius: 16)
+                    .fill(
+                        LinearGradient(
+                            colors: [
+                                Color(red: 0.85, green: 0.92, blue: 1.0),
+                                Color(red: 0.75, green: 0.88, blue: 1.0)
+                            ],
+                            startPoint: .top,
+                            endPoint: .bottom
+                        )
+                    )
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 16)
+                            .strokeBorder(Color.primary.opacity(0.15), lineWidth: 1)
+                    )
+
+                // All strokes
+                ForEach(strokes) { stroke in
+                    strokePath(stroke, in: geo.size)
+                }
+                // Current stroke while drawing
+                if let stroke = currentStroke {
+                    strokePath(stroke, in: geo.size)
+                }
+            }
+            .contentShape(Rectangle())
+            .gesture(
+                DragGesture(minimumDistance: 0)
+                    .onChanged { value in
+                        let loc = value.location
+                        if currentStroke == nil {
+                            currentStroke = DrawStroke(
+                                points: [loc],
+                                color: selectedColor,
+                                lineWidth: selectedTool.lineWidth,
+                                opacity: selectedTool.opacity,
+                                lineCap: selectedTool.lineCap
+                            )
+                        } else if var s = currentStroke {
+                            s.points.append(loc)
+                            currentStroke = s
+                        }
+                    }
+                    .onEnded { _ in
+                        if let s = currentStroke {
+                            strokes.append(s)
+                        }
+                        currentStroke = nil
+                    }
+            )
+        }
+        .padding(.horizontal, 16)
+    }
+
+    private func strokePath(_ stroke: DrawStroke, in size: CGSize) -> some View {
+        Path { path in
+            guard let first = stroke.points.first else { return }
+            path.move(to: first)
+            for p in stroke.points.dropFirst() {
+                path.addLine(to: p)
+            }
+        }
+        .stroke(stroke.color.opacity(stroke.opacity), style: StrokeStyle(lineWidth: stroke.lineWidth, lineCap: stroke.lineCap, lineJoin: .round))
+    }
+
+    private var colorBar: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 10) {
+                ForEach(Array(canvasColors.enumerated()), id: \.offset) { _, color in
+                    Button {
+                        selectedColor = color
+                    } label: {
+                        Circle()
+                            .fill(color)
+                            .frame(width: 36, height: 36)
+                            .overlay(
+                                Circle()
+                                    .strokeBorder(selectedColor == color ? Color.primary : Color.clear, lineWidth: 3)
+                            )
+                            .overlay(
+                                color == .white
+                                    ? Circle().strokeBorder(Color.primary.opacity(0.3), lineWidth: 1)
+                                    : nil
+                            )
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 12)
+        }
+        .padding(.top, 8)
+    }
+
+    private func clearCanvas() {
+        strokes = []
+        currentStroke = nil
+        onMessage?("Sky cleared! Ready for a new masterpiece.")
+    }
+}
+
+#Preview {
+    CloudCanvasView()
+}

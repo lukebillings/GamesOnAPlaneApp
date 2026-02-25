@@ -24,20 +24,21 @@ struct GameItem: Identifiable {
 
 enum GameKind: String, CaseIterable, Identifiable, Hashable {
     case luggageSort = "Luggage Sort"
-    // Add more as you build them, e.g.:
-    // case skyHighMatch = "Sky High Match"
+    case cloudCanvas = "Cloud Canvas"
 
     var id: String { rawValue }
 
     var subtitle: String {
         switch self {
         case .luggageSort: return "Fit all the luggage into the plane hold!"
+        case .cloudCanvas: return "Free draw with colors, brushes & pencils"
         }
     }
 
     var startMessage: String {
         switch self {
         case .luggageSort: return "Pack the hold—fit every piece!"
+        case .cloudCanvas: return "Time to create something beautiful!"
         }
     }
 }
@@ -87,10 +88,10 @@ enum GameRegistry {
             id: "cloud-canvas",
             name: "Cloud Canvas",
             gameType: "Drawing",
-            subtitle: "Paint the sky with different colors",
+            subtitle: "Free draw with colors, brushes & pencils",
             place: "Sydney",
             icon: "🎨",
-            gameKind: nil
+            gameKind: .cloudCanvas
         ),
     ]
 }

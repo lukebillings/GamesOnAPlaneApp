@@ -22,8 +22,8 @@ struct GamesView: View {
             ScrollView {
                 LazyVStack(spacing: 16) {
                     ForEach(games) { game in
-                        if let _ = game.gameKind {
-                            NavigationLink(destination: LuggageSortView()) {
+                        if let kind = game.gameKind {
+                            NavigationLink(destination: gameDestination(kind)) {
                                 GameCard(name: game.name, gameType: game.gameType, subtitle: game.subtitle, place: game.place, icon: game.icon)
                             }
                             .buttonStyle(.plain)
@@ -38,6 +38,16 @@ struct GamesView: View {
             }
         }
         .background(Color.white)
+    }
+
+    @ViewBuilder
+    private func gameDestination(_ kind: GameKind) -> some View {
+        switch kind {
+        case .luggageSort:
+            LuggageSortView()
+        case .cloudCanvas:
+            CloudCanvasView()
+        }
     }
 }
 
