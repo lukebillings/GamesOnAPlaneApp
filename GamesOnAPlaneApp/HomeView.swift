@@ -10,6 +10,7 @@ struct HomeView: View {
     @State private var baseRotation: Angle = .zero
     @State private var dragPreviousTranslation: CGFloat = 0
     @State private var autoRotationDegrees: Double = 0
+    @State private var selectedMenuTab: LiquidMenuTab = .home
     private let autoSpinDegreesPerSecond: Double = 30
 
     private var rotation: Angle {
@@ -89,6 +90,11 @@ struct HomeView: View {
                 }
 
                 Spacer(minLength: 20)
+            }
+
+            VStack {
+                Spacer()
+                LiquidMenuBar(selectedTab: $selectedMenuTab)
             }
         }
     }

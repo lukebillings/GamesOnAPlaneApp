@@ -10,6 +10,7 @@
 		813EBABC2F4F5D4100CB36E9 /* earth.usdz in Resources */ = {isa = PBXBuildFile; fileRef = 813EBABB2F4F5D4100CB36E9 /* earth.usdz */; };
 		A1000001 /* GamesOnAPlaneAppApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000001 /* GamesOnAPlaneAppApp.swift */; };
 		A1000002 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000002 /* HomeView.swift */; };
+		A1000003 /* LiquidMenuBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000003 /* LiquidMenuBar.swift */; };
 		A1000011 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A2000011 /* Assets.xcassets */; };
 /* End PBXBuildFile section */
 
@@ -17,6 +18,7 @@
 		813EBABB2F4F5D4100CB36E9 /* earth.usdz */ = {isa = PBXFileReference; lastKnownFileType = file; path = earth.usdz; sourceTree = "<group>"; };
 		A2000001 /* GamesOnAPlaneAppApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GamesOnAPlaneAppApp.swift; sourceTree = "<group>"; };
 		A2000002 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
+		A2000003 /* LiquidMenuBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiquidMenuBar.swift; sourceTree = "<group>"; };
 		A2000011 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		A3000001 /* GamesOnAPlaneApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = GamesOnAPlaneApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -46,6 +48,7 @@
 				813EBABB2F4F5D4100CB36E9 /* earth.usdz */,
 				A2000001 /* GamesOnAPlaneAppApp.swift */,
 				A2000002 /* HomeView.swift */,
+				A2000003 /* LiquidMenuBar.swift */,
 				A2000011 /* Assets.xcassets */,
 			);
 			path = GamesOnAPlaneApp;
@@ -131,6 +134,7 @@
 			files = (
 				A1000001 /* GamesOnAPlaneAppApp.swift in Sources */,
 				A1000002 /* HomeView.swift in Sources */,
+				A1000003 /* LiquidMenuBar.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
