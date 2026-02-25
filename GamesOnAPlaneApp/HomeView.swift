@@ -22,16 +22,32 @@ struct HomeView: View {
             Color.white
                 .ignoresSafeArea()
 
-            VStack(spacing: 0) {
-                Text("Where would you like to go?")
-                    .font(.system(size: 28, weight: .bold))
-                    .foregroundColor(.primary)
-                    .frame(maxWidth: 200)
-                    .padding(.top, 16)
+            Group {
+                if selectedMenuTab == .games {
+                    GamesView()
+                } else {
+                    homeContent
+                }
+            }
 
-                Spacer(minLength: 60)
+            VStack {
+                Spacer()
+                LiquidMenuBar(selectedTab: $selectedMenuTab)
+            }
+        }
+    }
 
-                RealityView { content in
+    private var homeContent: some View {
+        VStack(spacing: 0) {
+            Text("Where would you like to go?")
+                .font(.system(size: 28, weight: .bold))
+                .foregroundColor(.primary)
+                .frame(maxWidth: 200)
+                .padding(.top, 16)
+
+            Spacer(minLength: 60)
+
+            RealityView { content in
                     let pivot = Entity()
                     pivot.name = "pivot"
                     pivot.position = .zero
@@ -91,12 +107,6 @@ struct HomeView: View {
 
                 Spacer(minLength: 20)
             }
-
-            VStack {
-                Spacer()
-                LiquidMenuBar(selectedTab: $selectedMenuTab)
-            }
-        }
     }
 }
 
