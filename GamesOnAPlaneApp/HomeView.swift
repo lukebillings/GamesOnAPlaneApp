@@ -8,6 +8,8 @@ import RealityKit
 
 struct HomeView: View {
     @AppStorage("starBalance") private var starBalance: Int = 0
+    @AppStorage("userDisplayName") private var userDisplayName: String = ""
+    @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding: Bool = false
     @State private var baseRotation: Angle = .zero
     @State private var dragPreviousTranslation: CGFloat = 0
     @State private var autoRotationDegrees: Double = 0
@@ -18,38 +20,45 @@ struct HomeView: View {
         baseRotation + .degrees(autoRotationDegrees)
     }
 
+    private let topBarHeight: CGFloat = 52
+
     var body: some View {
-        ZStack {
-            Color.white
-                .ignoresSafeArea()
+        VStack(spacing: 0) {
+            TopMenuBar(starScore: starBalance)
+                .frame(height: topBarHeight)
+                .frame(maxWidth: .infinity)
+                .background(Color.white)
+                .overlay(alignment: .bottom) {
+                    Rectangle().fill(Color.primary.opacity(0.08)).frame(height: 1)
+                }
 
             Group {
                 switch selectedMenuTab {
                 case .home, .shop:
                     homeContent
-                case .games: 
+                case .games:
                     NavigationStack { GamesView() }
                 case .settings:
                     SettingsView()
                 }
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(Color.white)
 
-            VStack(spacing: 0) {
-                TopMenuBar(starScore: starBalance)
-                Spacer()
-            }
-
-            VStack {
-                Spacer()
-                LiquidMenuBar(selectedTab: $selectedMenuTab)
-            }
+            LiquidMenuBar(selectedTab: $selectedMenuTab)
+        }
+        .background(Color.white)
+        .ignoresSafeArea(edges: .bottom)
+        .fullScreenCover(isPresented: Binding(get: { !hasCompletedOnboarding }, set: { _ in })) {
+            OnboardingView()
+                .presentationBackground(.clear)
         }
     }
 
     private var homeContent: some View {
         VStack(spacing: 0) {
             VStack(alignment: .leading, spacing: 4) {
-                Text("👋 Hi Bob!")
+                Text("👋 Hi \(userDisplayName.isEmpty ? "there" : userDisplayName)!")
                     .font(.system(size: 28, weight: .bold))
                     .foregroundColor(.primary)
                 Text("Where to?")
@@ -58,7 +67,7 @@ struct HomeView: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.leading, 24)
-            .padding(.top, 52)
+            .padding(.top, 16)
 
             Spacer(minLength: 60)
 
@@ -105,7 +114,7 @@ struct HomeView: View {
                     }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .padding(.top, 100)
+                .padding(.top, 20)
                 .gesture(
                     DragGesture()
                         .onChanged { value in

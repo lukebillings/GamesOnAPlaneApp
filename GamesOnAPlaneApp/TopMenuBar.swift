@@ -2,13 +2,28 @@
 //  TopMenuBar.swift
 //  GamesOnAPlaneApp
 //
-//  Top bar showing the user's star score (e.g. 800 ⭐).
+//  Top bar: mascot, flight time left (center), star score.
 //
 
 import SwiftUI
 
 struct TopMenuBar: View {
     var starScore: Int = 800
+    @AppStorage("flightEndTime") private var flightEndTime: Double = 0
+    @State private var now: Date = Date()
+
+    private var flightTimeLeftText: String? {
+        guard flightEndTime > 0 else { return nil }
+        let remaining = flightEndTime - now.timeIntervalSince1970
+        guard remaining > 0 else { return nil }
+        let totalSeconds = Int(remaining)
+        let hours = totalSeconds / 3600
+        let minutes = (totalSeconds % 3600) / 60
+        if hours > 0 {
+            return "\(hours)h \(minutes)m"
+        }
+        return "\(minutes)m"
+    }
 
     var body: some View {
         HStack {
@@ -36,6 +51,15 @@ struct TopMenuBar: View {
 
             Spacer()
 
+            if let left = flightTimeLeftText {
+                Text("Flight time left: \(left)")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundColor(.secondary)
+                    .lineLimit(1)
+            }
+
+            Spacer()
+
             HStack(spacing: 6) {
                 Text("\(starScore)")
                     .font(.system(size: 18, weight: .bold))
@@ -55,6 +79,9 @@ struct TopMenuBar: View {
             }
             .padding(.trailing, 20)
             .padding(.top, 8)
+        }
+        .onReceive(Timer.publish(every: 1, on: .main, in: .common).autoconnect()) { _ in
+            now = Date()
         }
     }
 }

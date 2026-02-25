@@ -23,6 +23,7 @@
 		A1000014 /* CloudCanvasView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000014 /* CloudCanvasView.swift */; };
 		A1000015 /* DestinationDashView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000015 /* DestinationDashView.swift */; };
 		A1000016 /* LostAndFoundView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000016 /* LostAndFoundView.swift */; };
+		A1000017 /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000017 /* OnboardingView.swift */; };
 		A1000011 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A2000011 /* Assets.xcassets */; };
 /* End PBXBuildFile section */
 
@@ -43,6 +44,7 @@
 		A2000014 /* CloudCanvasView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudCanvasView.swift; sourceTree = "<group>"; };
 		A2000015 /* DestinationDashView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DestinationDashView.swift; sourceTree = "<group>"; };
 		A2000016 /* LostAndFoundView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LostAndFoundView.swift; sourceTree = "<group>"; };
+		A2000017 /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
 		A2000011 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		A3000001 /* GamesOnAPlaneApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = GamesOnAPlaneApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -72,6 +74,7 @@
 				813EBABB2F4F5D4100CB36E9 /* earth.usdz */,
 				A2000001 /* GamesOnAPlaneAppApp.swift */,
 				A2000002 /* HomeView.swift */,
+				A2000017 /* OnboardingView.swift */,
 				A2000003 /* LiquidMenuBar.swift */,
 				A2000004 /* GamesView.swift */,
 				A2000005 /* SettingsView.swift */,
@@ -199,6 +202,7 @@
 				A1000014 /* CloudCanvasView.swift in Sources */,
 				A1000015 /* DestinationDashView.swift in Sources */,
 				A1000016 /* LostAndFoundView.swift in Sources */,
+				A1000017 /* OnboardingView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
