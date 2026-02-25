@@ -27,7 +27,7 @@ struct HomeView: View {
                 case .home, .shop:
                     homeContent
                 case .games:
-                    GamesView()
+                    NavigationStack { GamesView() }
                 case .settings:
                     SettingsView()
                 }

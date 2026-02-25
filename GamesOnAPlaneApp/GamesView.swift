@@ -7,23 +7,8 @@
 
 import SwiftUI
 
-struct GameItem: Identifiable {
-    let id = UUID()
-    let name: String
-    let gameType: String
-    let subtitle: String
-    let place: String
-    let icon: String
-}
-
 struct GamesView: View {
-    private let games: [GameItem] = [
-        GameItem(name: "Luggage Sort", gameType: "Block sorting", subtitle: "Help sort different size luggage onto the plane", place: "London", icon: "💼"),
-        GameItem(name: "Sky High Match", gameType: "Memory", subtitle: "Match pairs of sky-themed symbols", place: "Paris", icon: "🃏"),
-        GameItem(name: "Pilot's Puzzle", gameType: "Sliding tiles", subtitle: "Piece together the view!", place: "New York", icon: "🧩"),
-        GameItem(name: "Destination Dash", gameType: "Catch", subtitle: "Tap falling souvenir icons to catch them", place: "Tokyo", icon: "🎒"),
-        GameItem(name: "Cloud Canvas", gameType: "Drawing", subtitle: "Paint the sky with different colors", place: "Sydney", icon: "🎨"),
-    ]
+    private let games = GameRegistry.allGames
 
     var body: some View {
         VStack(spacing: 0) {
@@ -37,7 +22,14 @@ struct GamesView: View {
             ScrollView {
                 LazyVStack(spacing: 16) {
                     ForEach(games) { game in
-                        GameCard(name: game.name, gameType: game.gameType, subtitle: game.subtitle, place: game.place, icon: game.icon)
+                        if let _ = game.gameKind {
+                            NavigationLink(destination: LuggageSortView()) {
+                                GameCard(name: game.name, gameType: game.gameType, subtitle: game.subtitle, place: game.place, icon: game.icon)
+                            }
+                            .buttonStyle(.plain)
+                        } else {
+                            GameCard(name: game.name, gameType: game.gameType, subtitle: game.subtitle, place: game.place, icon: game.icon)
+                        }
                     }
                 }
                 .padding(.horizontal, 20)

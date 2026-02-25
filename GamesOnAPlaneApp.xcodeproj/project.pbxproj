@@ -14,6 +14,10 @@
 		A1000004 /* GamesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000004 /* GamesView.swift */; };
 		A1000005 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000005 /* SettingsView.swift */; };
 		A1000006 /* TopMenuBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000006 /* TopMenuBar.swift */; };
+		A1000007 /* GameRegistry.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000007 /* GameRegistry.swift */; };
+		A1000008 /* LuggageSortModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000008 /* LuggageSortModels.swift */; };
+		A1000009 /* LuggageSortGridView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000009 /* LuggageSortGridView.swift */; };
+		A1000010 /* LuggageSortView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000010 /* LuggageSortView.swift */; };
 		A1000011 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A2000011 /* Assets.xcassets */; };
 /* End PBXBuildFile section */
 
@@ -25,6 +29,10 @@
 		A2000004 /* GamesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GamesView.swift; sourceTree = "<group>"; };
 		A2000005 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		A2000006 /* TopMenuBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopMenuBar.swift; sourceTree = "<group>"; };
+		A2000007 /* GameRegistry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameRegistry.swift; sourceTree = "<group>"; };
+		A2000008 /* LuggageSortModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LuggageSortModels.swift; sourceTree = "<group>"; };
+		A2000009 /* LuggageSortGridView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LuggageSortGridView.swift; sourceTree = "<group>"; };
+		A2000010 /* LuggageSortView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LuggageSortView.swift; sourceTree = "<group>"; };
 		A2000011 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		A3000001 /* GamesOnAPlaneApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = GamesOnAPlaneApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -58,9 +66,29 @@
 				A2000004 /* GamesView.swift */,
 				A2000005 /* SettingsView.swift */,
 				A2000006 /* TopMenuBar.swift */,
+				A5000004 /* Games */,
 				A2000011 /* Assets.xcassets */,
 			);
 			path = GamesOnAPlaneApp;
+			sourceTree = "<group>";
+		};
+		A5000004 /* Games */ = {
+			isa = PBXGroup;
+			children = (
+				A2000007 /* GameRegistry.swift */,
+				A5000005 /* LuggageSort */,
+			);
+			path = Games;
+			sourceTree = "<group>";
+		};
+		A5000005 /* LuggageSort */ = {
+			isa = PBXGroup;
+			children = (
+				A2000008 /* LuggageSortModels.swift */,
+				A2000009 /* LuggageSortGridView.swift */,
+				A2000010 /* LuggageSortView.swift */,
+			);
+			path = LuggageSort;
 			sourceTree = "<group>";
 		};
 		A5000003 /* Products */ = {
@@ -147,6 +175,10 @@
 				A1000004 /* GamesView.swift in Sources */,
 				A1000005 /* SettingsView.swift in Sources */,
 				A1000006 /* TopMenuBar.swift in Sources */,
+				A1000007 /* GameRegistry.swift in Sources */,
+				A1000008 /* LuggageSortModels.swift in Sources */,
+				A1000009 /* LuggageSortGridView.swift in Sources */,
+				A1000010 /* LuggageSortView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
