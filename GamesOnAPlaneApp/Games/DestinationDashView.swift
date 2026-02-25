@@ -51,6 +51,7 @@ struct DestinationDashView: View {
 
     @State private var items: [FallingItem] = []
     @State private var stars: Int = 0
+    @AppStorage("starBalance") private var starBalance: Int = 0
     @State private var missedCount: Int = 0
     @State private var isGameOver: Bool = false
     @State private var gameStartTime: Date = .distantPast
@@ -209,6 +210,7 @@ struct DestinationDashView: View {
         missedCount += newMissed
         if missedCount >= Self.maxMissed {
             isGameOver = true
+            starBalance += stars
             onMessage?("You saved \(stars) sushi! Great job!")
         }
     }

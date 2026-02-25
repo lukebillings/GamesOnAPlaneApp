@@ -17,6 +17,7 @@ struct LuggageSortView: View {
     @State private var showWin: Bool = false
     @State private var starsEarned: Int = 0
     @AppStorage("luggageSortStarsTotal") private var totalStars: Int = 0
+    @AppStorage("starBalance") private var starBalance: Int = 0
     @AppStorage("luggageSortLevelUnlocked") private var levelUnlocked: Int = 1
 
     var body: some View {
@@ -146,6 +147,7 @@ struct LuggageSortView: View {
         LuggageSortSound.playLevelComplete()
         starsEarned = level.stars
         totalStars += level.stars
+        starBalance += level.stars
         if level.id >= levelUnlocked && level.id < LuggageSortLevel.totalLevels {
             levelUnlocked = level.id + 1
         }

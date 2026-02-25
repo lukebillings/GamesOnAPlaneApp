@@ -7,6 +7,7 @@ import SwiftUI
 import RealityKit
 
 struct HomeView: View {
+    @AppStorage("starBalance") private var starBalance: Int = 0
     @State private var baseRotation: Angle = .zero
     @State private var dragPreviousTranslation: CGFloat = 0
     @State private var autoRotationDegrees: Double = 0
@@ -35,7 +36,7 @@ struct HomeView: View {
 
             VStack(spacing: 0) {
                 if selectedMenuTab == .home || selectedMenuTab == .shop {
-                    TopMenuBar(starScore: 800)
+                    TopMenuBar(starScore: starBalance)
                 }
                 Spacer()
             }

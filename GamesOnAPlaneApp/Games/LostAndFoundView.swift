@@ -46,6 +46,7 @@ struct LostAndFoundView: View {
     @State private var starsEarnedThisRound: Int = 0
     @State private var countdown: Int = 3
     @AppStorage("lostAndFoundStarsTotal") private var totalStars: Int = 0
+    @AppStorage("starBalance") private var starBalance: Int = 0
 
     /// Harder levels award more stars (level 1 = 1, level 2 = 2, level 3 = 3).
     private func starsForLevel(_ level: Int) -> Int {
@@ -246,6 +247,7 @@ struct LostAndFoundView: View {
                 if cards.allSatisfy({ $0.isMatched }) {
                     starsEarnedThisRound = starsForLevel(level)
                     totalStars += starsEarnedThisRound
+                    starBalance += starsEarnedThisRound
                     showWin = true
                 }
             } else {
