@@ -9,6 +9,7 @@ import StoreKit
 struct SettingsView: View {
     @AppStorage("useDarkMode") private var useDarkMode = false
     @AppStorage("notificationsEnabled") private var notificationsEnabled = true
+    @AppStorage("soundEffectsEnabled") private var soundEffectsEnabled = true
     @Environment(\.requestReview) private var requestReview
     @Environment(\.openURL) private var openURL
 
@@ -41,20 +42,11 @@ struct SettingsView: View {
                         }
                     }
 
-                    SettingsSection(title: "Legal") {
-                        SettingsRow(icon: "doc.text.fill", title: "Terms and conditions") {
-                            Image(systemName: "chevron.right")
-                                .font(.system(size: 14, weight: .semibold))
-                                .foregroundColor(.secondary)
+                    SettingsSection(title: "Sound") {
+                        SettingsRow(icon: "speaker.wave.2.fill", title: "Sound effects") {
+                            Toggle("", isOn: $soundEffectsEnabled)
+                                .labelsHidden()
                         }
-                        .onTapGesture { openURL(termsURL) }
-
-                        SettingsRow(icon: "hand.raised.fill", title: "Privacy policy") {
-                            Image(systemName: "chevron.right")
-                                .font(.system(size: 14, weight: .semibold))
-                                .foregroundColor(.secondary)
-                        }
-                        .onTapGesture { openURL(privacyURL) }
                     }
 
                     SettingsSection(title: "Support") {
@@ -82,6 +74,22 @@ struct SettingsView: View {
                         }
                         .buttonStyle(.plain)
                         .foregroundColor(.primary)
+                    }
+
+                    SettingsSection(title: "Legal") {
+                        SettingsRow(icon: "doc.text.fill", title: "Terms and conditions") {
+                            Image(systemName: "chevron.right")
+                                .font(.system(size: 14, weight: .semibold))
+                                .foregroundColor(.secondary)
+                        }
+                        .onTapGesture { openURL(termsURL) }
+
+                        SettingsRow(icon: "hand.raised.fill", title: "Privacy policy") {
+                            Image(systemName: "chevron.right")
+                                .font(.system(size: 14, weight: .semibold))
+                                .foregroundColor(.secondary)
+                        }
+                        .onTapGesture { openURL(privacyURL) }
                     }
                 }
                 .padding(.horizontal, 20)

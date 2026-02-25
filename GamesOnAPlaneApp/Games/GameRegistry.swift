@@ -74,15 +74,6 @@ enum GameRegistry {
             gameKind: .lostAndFound
         ),
         GameItem(
-            id: "pilots-puzzle",
-            name: "Pilot's Puzzle",
-            gameType: "Sliding tiles",
-            subtitle: "Piece together the view!",
-            place: "New York",
-            icon: "🧩",
-            gameKind: nil
-        ),
-        GameItem(
             id: "destination-dash",
             name: "Destination Dash",
             gameType: "Catch",

@@ -9,7 +9,6 @@ import SwiftUI
 
 enum GameKind: String, CaseIterable, Identifiable, Hashable {
     case skyHighMatch = "Sky High Match"
-    case pilotsPuzzle = "Pilot's Puzzle"
     case destinationDash = "Destination Dash"
     case cloudCanvas = "Cloud Canvas"
     case flightPathFinder = "Flight Path Finder"
@@ -19,7 +18,6 @@ enum GameKind: String, CaseIterable, Identifiable, Hashable {
     var subtitle: String {
         switch self {
         case .skyHighMatch: return "Match the pairs in the clouds!"
-        case .pilotsPuzzle: return "Piece together the view!"
         case .destinationDash: return "Catch the flying souvenirs!"
         case .cloudCanvas: return "Paint the sky!"
         case .flightPathFinder: return "Guide the plane to the destination!"
@@ -29,7 +27,6 @@ enum GameKind: String, CaseIterable, Identifiable, Hashable {
     var startMessage: String {
         switch self {
         case .skyHighMatch: return PlaneMessages.gameStart.randomElement()! + " Match the pairs!"
-        case .pilotsPuzzle: return "Let's solve this puzzle together!"
         case .destinationDash: return "Get ready to catch!"
         case .cloudCanvas: return "Time to create something beautiful!"
         case .flightPathFinder: return "You're the navigator! Lead the way!"
@@ -79,8 +76,6 @@ struct GameRouterView: View {
         switch game {
         case .skyHighMatch:
             SkyHighMatchView(onMessage: { currentMessage = $0 })
-        case .pilotsPuzzle:
-            PilotsPuzzleView(onMessage: { currentMessage = $0 })
         case .destinationDash:
             DestinationDashView(onMessage: { currentMessage = $0 })
         case .cloudCanvas:

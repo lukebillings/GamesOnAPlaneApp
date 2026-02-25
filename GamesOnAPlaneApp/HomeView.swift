@@ -35,9 +35,7 @@ struct HomeView: View {
             }
 
             VStack(spacing: 0) {
-                if selectedMenuTab == .home || selectedMenuTab == .shop {
-                    TopMenuBar(starScore: starBalance)
-                }
+                TopMenuBar(starScore: starBalance)
                 Spacer()
             }
 

@@ -16,7 +16,7 @@ The **Home Screen** is the first thing passengers see. It’s built to feel brig
    This is the main prompt that leads the user into choosing a game.
 
 4. **Game list**  
-   Below the prompt, a **scrollable list of 5 game cards** is shown. Each card includes:
+   Below the prompt, a **scrollable list of game cards** is shown. Each card includes:
    - An **icon** (SF Symbol) on the left in an orange-tinted rounded square
    - **Game title** in bold
    - A short **subtitle** describing the game
@@ -41,12 +41,11 @@ All interactions are tap-based and use clear, colorful buttons and cards so the 
 
 ---
 
-## The 5 Mini-Games (Summary)
+## Mini-Games (Summary)
 
 | Game | Description |
 |------|-------------|
 | **Sky High Match** | Match pairs of sky-themed symbols (cloud, sun, star, airplane, etc.) by tapping cards to flip them. Find all pairs to win. |
-| **Pilot’s Puzzle** | A 3×3 sliding tile puzzle. Tap a tile next to the empty space to slide it. Solve the puzzle by ordering tiles 1–8. |
 | **Destination Dash** | Souvenir icons (e.g. suitcase, camera, gift) float down the screen. Tap them to “catch” them and increase your score. |
 | **Cloud Canvas** | A simple drawing canvas. Choose a color from the palette and draw with your finger. “Clear sky” resets the canvas. |
 | **Flight Path Finder** | Waypoints 1–6 are shown on the screen. Tap them **in order** to draw the plane’s path to the destination (waypoint 6). |

@@ -14,11 +14,10 @@ A mini-game collection for passengers, featuring a cheerful cartoon airplane and
 
 ## What’s Included
 
-- **Home Screen** — Sky gradient, cartoon airplane with speech bubble, and the prompt: *“Where should we go on an adventure today?”* plus 5 tappable game cards.
+- **Home Screen** — Sky gradient, cartoon airplane with speech bubble, and the prompt: *“Where should we go on an adventure today?”* plus tappable game cards.
 - **Theme** — Colors and style aligned with the app icon: sky blue, white, orange, blue accents, green, and rosy pink.
-- **5 mini-games:**
+- **Mini-games:**
   - **Sky High Match** — Match pairs of sky-themed symbols.
-  - **Pilot’s Puzzle** — 3×3 sliding tile puzzle.
   - **Destination Dash** — Tap falling souvenir icons to catch them.
   - **Cloud Canvas** — Draw on a canvas with different colors.
   - **Flight Path Finder** — Tap waypoints 1→6 in order to complete the path.
