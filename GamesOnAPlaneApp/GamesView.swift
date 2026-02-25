@@ -47,6 +47,8 @@ struct GamesView: View {
             LuggageSortView()
         case .cloudCanvas:
             CloudCanvasView()
+        case .destinationDash:
+            DestinationDashView()
         }
     }
 }
