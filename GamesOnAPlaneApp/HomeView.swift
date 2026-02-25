@@ -7,8 +7,14 @@ import SwiftUI
 import RealityKit
 
 struct HomeView: View {
-    @State private var rotation: Angle = .zero
-    @State private var lastRotation: Angle = .zero
+    @State private var baseRotation: Angle = .zero
+    @State private var dragPreviousTranslation: CGFloat = 0
+    @State private var autoRotationDegrees: Double = 0
+    private let autoSpinDegreesPerSecond: Double = 30
+
+    private var rotation: Angle {
+        baseRotation + .degrees(autoRotationDegrees)
+    }
 
     var body: some View {
         ZStack {
@@ -16,23 +22,38 @@ struct HomeView: View {
                 .ignoresSafeArea()
 
             VStack(spacing: 0) {
-                Text("Hello World")
+                Text("Where would you like to go?")
                     .font(.system(size: 28, weight: .bold))
                     .foregroundColor(.primary)
-                    .frame(maxWidth: .infinity)
+                    .frame(maxWidth: 200)
                     .padding(.top, 16)
 
                 Spacer(minLength: 60)
 
                 RealityView { content in
-                    let light = DirectionalLight()
-                    light.light.intensity = 3000
+                    let pivot = Entity()
+                    pivot.name = "pivot"
+                    pivot.position = .zero
+                    content.add(pivot)
+
+                    let light = PointLight()
+                    light.light.intensity = 8000
                     light.light.color = .white
                     light.position = SIMD3(x: 0.5, y: 1, z: 1)
-                    content.add(light)
+                    pivot.addChild(light)
+
+                    let fillLight = PointLight()
+                    fillLight.light.intensity = 3000
+                    fillLight.light.color = .white
+                    fillLight.position = SIMD3(x: -0.5, y: -0.3, z: 0.8)
+                    pivot.addChild(fillLight)
 
                     guard let url = Bundle.main.url(forResource: "earth", withExtension: "usdz") else { return }
                     if let entity = try? await ModelEntity(contentsOf: url) {
+                        entity.components.remove(GroundingShadowComponent.self)
+                        for child in entity.children {
+                            child.components.remove(GroundingShadowComponent.self)
+                        }
                         let bounds = entity.visualBounds(relativeTo: nil)
                         let extents = bounds.extents
                         let maxDimension = max(extents.x, max(extents.y, extents.z))
@@ -41,13 +62,14 @@ struct HomeView: View {
                             let scaleFactor = desiredSize / maxDimension
                             entity.scale = [scaleFactor, scaleFactor, scaleFactor]
                         }
-                        entity.position = SIMD3<Float>(x: 0, y: 0, z: 0)
-                        entity.name = "earth"
-                        content.add(entity)
+                        entity.position = .zero
+                        pivot.addChild(entity)
                     }
                 } update: { content in
-                    if let earth = content.entities.first(where: { $0.name == "earth" }) {
-                        earth.orientation = simd_quatf(angle: Float(rotation.radians), axis: [0, 1, 0])
+                    if let pivot = content.entities.first(where: { $0.name == "pivot" }) {
+                        let tilt = simd_quatf(angle: Float(Angle.degrees(23.5).radians), axis: [1, 0, 0])
+                        let spin = simd_quatf(angle: Float(rotation.radians), axis: [0, 1, 0])
+                        pivot.orientation = tilt * spin
                     }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -55,12 +77,16 @@ struct HomeView: View {
                 .gesture(
                     DragGesture()
                         .onChanged { value in
-                            rotation = lastRotation + .degrees(Double(value.translation.width) * 0.5)
+                            baseRotation += .degrees(Double(value.translation.width - dragPreviousTranslation) * 0.5)
+                            dragPreviousTranslation = value.translation.width
                         }
                         .onEnded { _ in
-                            lastRotation = rotation
+                            dragPreviousTranslation = 0
                         }
                 )
+                .onReceive(Timer.publish(every: 1/30, on: .main, in: .common).autoconnect()) { _ in
+                    autoRotationDegrees += autoSpinDegreesPerSecond / 30
+                }
 
                 Spacer(minLength: 20)
             }
