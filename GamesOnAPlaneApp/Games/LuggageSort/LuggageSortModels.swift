@@ -105,20 +105,27 @@ struct LuggageSortLevel: Identifiable {
     /// Stars awarded for completing this level (1–3).
     let stars: Int
 
+    /// Total cells taken by all pieces; must be <= gridSize * gridSize.
+    var totalPieceCells: Int {
+        pieces.reduce(0) { $0 + $1.shape.rows.flatMap { $0 }.filter { $0 }.count }
+    }
+
+    var gridCells: Int { gridSize * gridSize }
+
     static let totalLevels = 10
 
     static func level(_ n: Int) -> LuggageSortLevel? {
         switch n {
-        case 1: return LuggageSortLevel(id: 1, gridSize: 3, pieces: [.small, .small, .square], stars: 1)
-        case 2: return LuggageSortLevel(id: 2, gridSize: 3, pieces: [.small, .square, .lShape], stars: 1)
-        case 3: return LuggageSortLevel(id: 3, gridSize: 4, pieces: [.small, .small, .square, .lShape], stars: 1)
-        case 4: return LuggageSortLevel(id: 4, gridSize: 4, pieces: [.small, .square, .square, .lShape], stars: 2)
-        case 5: return LuggageSortLevel(id: 5, gridSize: 4, pieces: [.small, .small, .square, .lShape, .lShape], stars: 2)
-        case 6: return LuggageSortLevel(id: 6, gridSize: 4, pieces: [.square, .square, .lShape, .lShape, .line3], stars: 2)
-        case 7: return LuggageSortLevel(id: 7, gridSize: 5, pieces: [.small, .square, .lShape, .lShape, .line3, .line3], stars: 2)
-        case 8: return LuggageSortLevel(id: 8, gridSize: 5, pieces: [.square, .square, .lShape, .lShape, .line3, .rect23], stars: 3)
-        case 9: return LuggageSortLevel(id: 9, gridSize: 5, pieces: [.small, .small, .square, .lShape, .lShape, .line3, .rect23], stars: 3)
-        case 10: return LuggageSortLevel(id: 10, gridSize: 6, pieces: [.square, .square, .lShape, .lShape, .line3, .line3, .rect23, .rect23], stars: 3)
+        case 1: return LuggageSortLevel(id: 1, gridSize: 3, pieces: [.small, .small, .square], stars: 1)                           // 8 ≤ 9
+        case 2: return LuggageSortLevel(id: 2, gridSize: 4, pieces: [.small, .square, .lShape], stars: 1)                          // 10 ≤ 16
+        case 3: return LuggageSortLevel(id: 3, gridSize: 4, pieces: [.small, .small, .square, .lShape], stars: 1)                  // 12 ≤ 16
+        case 4: return LuggageSortLevel(id: 4, gridSize: 4, pieces: [.small, .square, .square, .lShape], stars: 2)                   // 14 ≤ 16
+        case 5: return LuggageSortLevel(id: 5, gridSize: 4, pieces: [.small, .small, .square, .lShape, .lShape], stars: 2)         // 16 ≤ 16
+        case 6: return LuggageSortLevel(id: 6, gridSize: 5, pieces: [.square, .square, .lShape, .lShape, .line3], stars: 2)         // 19 ≤ 25
+        case 7: return LuggageSortLevel(id: 7, gridSize: 5, pieces: [.small, .square, .lShape, .lShape, .line3, .line3], stars: 2) // 20 ≤ 25
+        case 8: return LuggageSortLevel(id: 8, gridSize: 5, pieces: [.square, .square, .lShape, .lShape, .line3, .rect23], stars: 3) // 25 ≤ 25
+        case 9: return LuggageSortLevel(id: 9, gridSize: 5, pieces: [.small, .small, .square, .lShape, .lShape, .line3, .rect23], stars: 3) // 25 ≤ 25
+        case 10: return LuggageSortLevel(id: 10, gridSize: 6, pieces: [.square, .square, .lShape, .lShape, .line3, .line3, .rect23, .rect23], stars: 3) // 34 ≤ 36
         default: return nil
         }
     }

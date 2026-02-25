@@ -21,8 +21,10 @@ struct LuggageSortGridView: View {
     let onRotateSelected: () -> Void
 
     private let cellPadding: CGFloat = 4
-    /// Grid uses up to half the screen height so it dominates the top half.
-    private let gridFractionOfHeight: CGFloat = 0.5
+    /// Grid uses more of the screen as levels progress (more cells = bigger play area).
+    private var gridFractionOfHeight: CGFloat {
+        level.gridSize >= 5 ? 0.6 : (level.gridSize >= 4 ? 0.55 : 0.5)
+    }
 
     var body: some View {
         GeometryReader { geo in
@@ -199,6 +201,7 @@ struct LuggageSortGridView: View {
             if isSelected {
                 onRotateSelected()
             } else {
+                LuggageSortSound.pieceSelected()
                 onSelect(id)
             }
         }

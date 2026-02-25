@@ -124,6 +124,8 @@ struct LuggageSortView: View {
     }
 
     private func placePiece(id: UUID, kind: LuggagePieceKind, rot: Int, row: Int, col: Int) {
+        LuggageSortSound.playPiecePlaced()
+        LuggageSortSound.pieceDropped()
         let piece = PlacedPiece(id: UUID(), kind: kind, rotationIndex: rot, row: row, col: col)
         placed.append(piece)
         unplaced.removeAll { $0.id == id }
@@ -141,6 +143,7 @@ struct LuggageSortView: View {
 
     private func completeLevel() {
         guard let level = currentLevel else { return }
+        LuggageSortSound.playLevelComplete()
         starsEarned = level.stars
         totalStars += level.stars
         if level.id >= levelUnlocked && level.id < LuggageSortLevel.totalLevels {
@@ -171,6 +174,8 @@ struct LuggageSortView: View {
     private var winOverlay: some View {
         ZStack {
             Color.black.opacity(0.4)
+                .ignoresSafeArea()
+            ConfettiView(pieceCount: 80, duration: 4)
                 .ignoresSafeArea()
             VStack(spacing: 20) {
                 Text("Hold packed!")

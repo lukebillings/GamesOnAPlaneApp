@@ -26,7 +26,7 @@ struct HomeView: View {
                 switch selectedMenuTab {
                 case .home, .shop:
                     homeContent
-                case .games:
+                case .games: 
                     NavigationStack { GamesView() }
                 case .settings:
                     SettingsView()
