@@ -2,6 +2,8 @@
 
 A mini-game collection for passengers, featuring a cheerful cartoon airplane and a bright, playful style inspired by the app icon.
 
+**Content guidelines:** The app avoids alcohol (e.g. wine, beer) and pork-based items (e.g. pork, bacon, sausage) in all games and assets.
+
 ## Opening the Project
 
 1. Open **Xcode**.

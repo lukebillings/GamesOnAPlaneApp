@@ -49,6 +49,8 @@ struct GamesView: View {
             CloudCanvasView()
         case .destinationDash:
             DestinationDashView()
+        case .lostAndFound:
+            LostAndFoundView()
         }
     }
 }

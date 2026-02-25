@@ -74,7 +74,7 @@ enum LuggagePieceKind: String, CaseIterable, Codable {
     case line3   // 1x3
     case rect23  // 2x3
 
-    /// Apple emoji that fits the shape (umbrella=long, suitcase=square, etc.)
+    /// Emoji that fits the shape (umbrella=long, suitcase=square, etc.). No alcohol or pork-based items.
     var emoji: String {
         switch self {
         case .small: return "☂️"   // umbrella – 1×2

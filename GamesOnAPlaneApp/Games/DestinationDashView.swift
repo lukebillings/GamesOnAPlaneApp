@@ -40,6 +40,7 @@ struct CatchBurstView: View {
 struct DestinationDashView: View {
     var onMessage: ((String) -> Void)?
 
+    // No alcohol or pork-based items.
     private static let emojis = ["🍣"]
     private static let baseSpeed: CGFloat = 45
     private static let speedRampPerSecond: CGFloat = 25

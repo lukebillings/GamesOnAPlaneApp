@@ -3,6 +3,7 @@
 //  GamesOnAPlaneApp
 //
 //  Central list of games and routing. Add a new game by adding a case and its view.
+//  Content: no alcohol or pork-based items in game content or icons.
 //
 
 import SwiftUI
@@ -26,6 +27,7 @@ enum GameKind: String, CaseIterable, Identifiable, Hashable {
     case luggageSort = "Luggage Sort"
     case cloudCanvas = "Cloud Canvas"
     case destinationDash = "Destination Dash"
+    case lostAndFound = "Lost and Found"
 
     var id: String { rawValue }
 
@@ -34,6 +36,7 @@ enum GameKind: String, CaseIterable, Identifiable, Hashable {
         case .luggageSort: return "Fit all the luggage into the plane hold!"
         case .cloudCanvas: return "Free draw with colors, brushes & pencils"
         case .destinationDash: return "Save the sushi before it falls!"
+        case .lostAndFound: return "Find the items!"
         }
     }
 
@@ -42,6 +45,7 @@ enum GameKind: String, CaseIterable, Identifiable, Hashable {
         case .luggageSort: return "Pack the hold—fit every piece!"
         case .cloudCanvas: return "Time to create something beautiful!"
         case .destinationDash: return "We need your help! Save the sushi!"
+        case .lostAndFound: return "Memorize the grid, then find the pairs!"
         }
     }
 }
@@ -61,13 +65,13 @@ enum GameRegistry {
             gameKind: .luggageSort
         ),
         GameItem(
-            id: "sky-high-match",
-            name: "Sky High Match",
+            id: "lost-and-found",
+            name: "Lost and Found",
             gameType: "Memory",
-            subtitle: "Match pairs of sky-themed symbols",
+            subtitle: "Find the items! Match French-themed pairs.",
             place: "Paris",
-            icon: "🃏",
-            gameKind: nil
+            icon: "🔍",
+            gameKind: .lostAndFound
         ),
         GameItem(
             id: "pilots-puzzle",

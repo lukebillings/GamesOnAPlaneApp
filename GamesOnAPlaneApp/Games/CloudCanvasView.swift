@@ -81,8 +81,8 @@ struct CloudCanvasView: View {
     var body: some View {
         VStack(spacing: 0) {
             toolBar
-            canvasArea
             colorBar
+            canvasArea
         }
         .padding(.vertical, 8)
         .confirmationDialog("Clear sky?", isPresented: $showClearConfirm) {
@@ -218,7 +218,7 @@ struct CloudCanvasView: View {
             .padding(.horizontal, 16)
             .padding(.vertical, 12)
         }
-        .padding(.top, 8)
+        .padding(.vertical, 6)
     }
 
     private func clearCanvas() {
