@@ -35,7 +35,7 @@
 		A1000022 /* DestinationDashView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000022 /* DestinationDashView.swift */; };
 		A1000023 /* RunwayPuzzleModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000023 /* RunwayPuzzleModels.swift */; };
 		A1000024 /* RunwayPuzzleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000024 /* RunwayPuzzleView.swift */; };
-		A1000025 /* AppTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000025 /* AppTheme.swift */; };
+		A1000026 /* EarthOrbiters.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000026 /* EarthOrbiters.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -67,7 +67,7 @@
 		A2000022 /* DestinationDashView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DestinationDashView.swift; sourceTree = "<group>"; };
 		A2000023 /* RunwayPuzzleModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RunwayPuzzleModels.swift; sourceTree = "<group>"; };
 		A2000024 /* RunwayPuzzleView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RunwayPuzzleView.swift; sourceTree = "<group>"; };
-		A2000025 /* AppTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppTheme.swift; sourceTree = "<group>"; };
+		A2000026 /* EarthOrbiters.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EarthOrbiters.swift; sourceTree = "<group>"; };
 		A3000001 /* GamesOnAPlaneApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = GamesOnAPlaneApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -100,7 +100,7 @@
 				8182870A2F50C6A70067EDB8 /* Sun.usdz */,
 				813EBABB2F4F5D4100CB36E9 /* earth.usdz */,
 				A2000001 /* GamesOnAPlaneAppApp.swift */,
-				A2000025 /* AppTheme.swift */,
+				A2000026 /* EarthOrbiters.swift */,
 				A2000002 /* HomeView.swift */,
 				A2000017 /* OnboardingView.swift */,
 				A2000018 /* ShopView.swift */,
@@ -250,7 +250,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				A1000001 /* GamesOnAPlaneAppApp.swift in Sources */,
-				A1000025 /* AppTheme.swift in Sources */,
+				A1000026 /* EarthOrbiters.swift in Sources */,
 				A1000002 /* HomeView.swift in Sources */,
 				A1000003 /* LiquidMenuBar.swift in Sources */,
 				A1000004 /* GamesView.swift in Sources */,

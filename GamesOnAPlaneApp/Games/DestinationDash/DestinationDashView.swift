@@ -64,29 +64,27 @@ struct DestinationDashView: View {
     @AppStorage("destinationDashLevelUnlocked") private var levelUnlocked: Int = 1
 
     var body: some View {
-        NavigationStack {
-            Group {
-                if let level = currentLevel {
-                    playView(level: level)
-                } else {
-                    levelSelectView
-                }
+        Group {
+            if let level = currentLevel {
+                playView(level: level)
+            } else {
+                levelSelectView
             }
-            .navigationTitle("Destination Dash")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                if currentLevel != nil {
-                    ToolbarItem(placement: .cancellationAction) {
-                        Button("Levels") {
-                            exitLevel()
-                        }
+        }
+        .navigationTitle("Destination Dash")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            if currentLevel != nil {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Levels") {
+                        exitLevel()
                     }
                 }
             }
-            .overlay {
-                if showWin { winOverlay }
-                if missedOne { gameOverOverlay }
-            }
+        }
+        .overlay {
+            if showWin { winOverlay }
+            if missedOne { gameOverOverlay }
         }
     }
 

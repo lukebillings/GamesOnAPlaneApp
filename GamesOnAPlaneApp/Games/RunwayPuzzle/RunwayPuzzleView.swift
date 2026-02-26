@@ -18,26 +18,24 @@ struct RunwayPuzzleView: View {
     @AppStorage("runwayPuzzleLevelUnlocked") private var levelUnlocked: Int = 1
 
     var body: some View {
-        NavigationStack {
-            Group {
-                if let level = currentLevel {
-                    playView(level: level)
-                } else {
-                    levelSelectView
+        Group {
+            if let level = currentLevel {
+                playView(level: level)
+            } else {
+                levelSelectView
+            }
+        }
+        .navigationTitle("Runway Puzzle")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            if currentLevel != nil {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Levels") { exitLevel() }
                 }
             }
-            .navigationTitle("Runway Puzzle")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                if currentLevel != nil {
-                    ToolbarItem(placement: .cancellationAction) {
-                        Button("Levels") { exitLevel() }
-                    }
-                }
-            }
-            .overlay {
-                if showWin { winOverlay }
-            }
+        }
+        .overlay {
+            if showWin { winOverlay }
         }
     }
 

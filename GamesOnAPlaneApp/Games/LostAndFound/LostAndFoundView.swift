@@ -23,42 +23,40 @@ struct LostAndFoundView: View {
     @AppStorage("lostAndFoundLevelUnlocked") private var levelUnlocked: Int = 1
 
     var body: some View {
-        NavigationStack {
-            Group {
-                if let level = currentLevel {
-                    playView(level: level)
-                } else {
-                    levelSelectView
-                }
+        Group {
+            if let level = currentLevel {
+                playView(level: level)
+            } else {
+                levelSelectView
             }
-            .navigationTitle("Lost and Found")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                if currentLevel != nil {
-                    ToolbarItem(placement: .cancellationAction) {
-                        Button("Levels") {
-                            exitLevel()
-                        }
-                    }
-                }
-            }
-            .alert("Found them all!", isPresented: $showWin) {
-                Button("Next level") {
-                    showWin = false
-                    if let level = currentLevel, level.id < LostAndFoundLevel.totalLevels,
-                       let next = LostAndFoundLevel.level(level.id + 1), next.id <= levelUnlocked {
-                        startLevel(next)
-                    } else {
+        }
+        .navigationTitle("Lost and Found")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            if currentLevel != nil {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Levels") {
                         exitLevel()
                     }
                 }
-                Button("Levels", role: .cancel) {
-                    showWin = false
+            }
+        }
+        .alert("Found them all!", isPresented: $showWin) {
+            Button("Next level") {
+                showWin = false
+                if let level = currentLevel, level.id < LostAndFoundLevel.totalLevels,
+                   let next = LostAndFoundLevel.level(level.id + 1), next.id <= levelUnlocked {
+                    startLevel(next)
+                } else {
                     exitLevel()
                 }
-            } message: {
-                Text("You earned \(starsEarned) ⭐ (\(totalStars) / \(LostAndFoundLevel.maxPossibleStars) stars total)")
             }
+            Button("Levels", role: .cancel) {
+                showWin = false
+                exitLevel()
+            }
+        } message: {
+            Text("You earned \(starsEarned) ⭐ (\(totalStars) / \(LostAndFoundLevel.maxPossibleStars) stars total)")
         }
     }
 
