@@ -2,7 +2,7 @@
 //  CloudCanvasView.swift
 //  GamesOnAPlaneApp
 //
-//  Free-draw canvas with colors, brush types, and pencil types.
+//  Free-draw canvas with colors, brushes & pencils.
 //
 
 import SwiftUI
@@ -79,12 +79,16 @@ struct CloudCanvasView: View {
     @State private var showClearConfirm = false
 
     var body: some View {
-        VStack(spacing: 0) {
-            toolBar
-            colorBar
-            canvasArea
+        ZStack {
+            AppTheme.skyGradient
+
+            VStack(spacing: 0) {
+                toolBar
+                colorBar
+                canvasArea
+            }
+            .padding(.vertical, 8)
         }
-        .padding(.vertical, 8)
         .confirmationDialog("Clear sky?", isPresented: $showClearConfirm) {
             Button("Clear", role: .destructive) { clearCanvas() }
             Button("Cancel", role: .cancel) { }
@@ -105,7 +109,13 @@ struct CloudCanvasView: View {
                         .frame(width: 44, height: 44)
                         .background(
                             Circle()
-                                .fill(selectedTool == tool ? selectedColor : Color.primary.opacity(0.12))
+                                .fill(selectedTool == tool
+                                      ? AnyShapeStyle(AppTheme.orangeGradient)
+                                      : AnyShapeStyle(AppTheme.card))
+                        )
+                        .overlay(
+                            Circle()
+                                .strokeBorder(selectedTool == tool ? Color.clear : AppTheme.cardStroke, lineWidth: 1)
                         )
                 }
                 .buttonStyle(.plain)
@@ -127,13 +137,12 @@ struct CloudCanvasView: View {
         GeometryReader { geo in
             let canvasFrame = CGRect(origin: .zero, size: geo.size)
             ZStack {
-                // Sky-style background (the canvas)
                 RoundedRectangle(cornerRadius: 16)
                     .fill(
                         LinearGradient(
                             colors: [
-                                Color(red: 0.85, green: 0.92, blue: 1.0),
-                                Color(red: 0.75, green: 0.88, blue: 1.0)
+                                Color(red: 0.88, green: 0.94, blue: 1.0),
+                                Color(red: 0.78, green: 0.90, blue: 1.0)
                             ],
                             startPoint: .top,
                             endPoint: .bottom
@@ -141,10 +150,10 @@ struct CloudCanvasView: View {
                     )
                     .overlay(
                         RoundedRectangle(cornerRadius: 16)
-                            .strokeBorder(Color.primary.opacity(0.15), lineWidth: 1)
+                            .strokeBorder(AppTheme.cardStroke, lineWidth: 1)
                     )
+                    .shadow(color: .black.opacity(0.08), radius: 12, y: 6)
 
-                // All strokes (drawn in canvas space)
                 ForEach(strokes) { stroke in
                     strokePath(stroke, in: geo.size)
                 }
@@ -214,7 +223,7 @@ struct CloudCanvasView: View {
                             .frame(width: 36, height: 36)
                             .overlay(
                                 Circle()
-                                    .strokeBorder(selectedColor == color ? Color.primary : Color.clear, lineWidth: 3)
+                                    .strokeBorder(selectedColor == color ? AppTheme.orange : Color.clear, lineWidth: 3)
                             )
                             .overlay(
                                 color == .white
