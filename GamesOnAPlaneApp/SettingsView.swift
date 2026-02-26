@@ -91,6 +91,7 @@ struct SettingsView: View {
                 }
             }
             .listStyle(.insetGrouped)
+            .listSectionSpacing(.custom(24))
             .scrollContentBackground(.hidden)
         }
         .background(Color(uiColor: .systemGroupedBackground))
