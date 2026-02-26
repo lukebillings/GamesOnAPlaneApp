@@ -58,6 +58,20 @@ enum GameKind: String, CaseIterable, Identifiable, Hashable {
 // MARK: - Registry
 
 enum GameRegistry {
+    /// Coordinates for each place listed in the games (used for Earth globe pins). Single source of truth for locations.
+    private static let placeCoordinates: [String: (latitude: Double, longitude: Double)] = [
+        "London": (51.5, -0.1),
+        "Dubai": (25.2, 55.3),
+        "Paris": (48.9, 2.4),
+        "Tokyo": (35.7, 139.7),
+        "Sydney": (-33.9, 151.2),
+    ]
+
+    /// Latitude and longitude for a game's place, if known. Use this for the globe so dots match the games list.
+    static func coordinates(forPlace place: String) -> (latitude: Double, longitude: Double)? {
+        placeCoordinates[place]
+    }
+
     /// All games shown on the Games list. Only entries with non-nil `gameKind` are tappable.
     static let allGames: [GameItem] = [
         GameItem(

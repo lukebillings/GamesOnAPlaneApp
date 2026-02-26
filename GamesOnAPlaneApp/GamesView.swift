@@ -129,6 +129,10 @@ struct GamesView: View {
 }
 
 private struct GameCard: View {
+    private static let cardPadding: CGFloat = 16
+    private static let iconSize: CGFloat = 40
+    private static let minCardHeight: CGFloat = 140
+
     let name: String
     let gameType: String
     let subtitle: String
@@ -141,14 +145,16 @@ private struct GameCard: View {
     var maxPossibleStars: Int?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 10) {
+            // Row 1: game icon + title + badge
             HStack(alignment: .center, spacing: 12) {
                 Text(icon)
-                    .font(.system(size: 32))
-                VStack(alignment: .leading, spacing: 2) {
+                    .font(.system(size: 28))
+                    .frame(width: Self.iconSize, height: Self.iconSize, alignment: .center)
+                VStack(alignment: .leading, spacing: 4) {
                     HStack(alignment: .center, spacing: 8) {
                         Text(name)
-                            .font(.system(size: 18, weight: .bold))
+                            .font(.system(size: 17, weight: .bold))
                             .foregroundColor(.primary)
                         Text(gameType)
                             .font(.system(size: 11, weight: .semibold))
@@ -165,40 +171,42 @@ private struct GameCard: View {
                 Spacer(minLength: 0)
             }
 
-            HStack(spacing: 4) {
-                Text("📍 \(place)")
+            // Row 2: place, time (icon + value), stars — consistent layout
+            HStack(spacing: 12) {
+                Label(place, systemImage: "mappin")
                     .font(.system(size: 12, weight: .medium))
                     .foregroundColor(.secondary)
-                if estimatedTimeToComplete != nil || (starsEarned != nil && maxPossibleStars != nil) {
-                    Text("·")
-                        .font(.system(size: 12))
-                        .foregroundColor(.secondary.opacity(0.6))
-                }
                 if let time = estimatedTimeToComplete {
-                    Text("Estimated time to complete ~\(time)")
+                    Label(time, systemImage: "clock.fill")
                         .font(.system(size: 12, weight: .medium))
                         .foregroundColor(.secondary)
                 }
                 if let earned = starsEarned, let maxStars = maxPossibleStars, maxStars > 0 {
-                    if estimatedTimeToComplete != nil { Text("·").font(.system(size: 12)).foregroundColor(.secondary.opacity(0.6)) }
-                    Text("\(earned)/\(maxStars) ⭐")
+                    Label("\(earned)/\(maxStars)", systemImage: "star.fill")
                         .font(.system(size: 12, weight: .semibold))
                         .foregroundColor(.secondary)
                 }
+                Spacer(minLength: 0)
             }
 
-            if let completed = levelsCompleted, let total = totalLevels, total > 0 {
-                HStack(spacing: 8) {
-                    Text("Levels \(completed)/\(total)")
-                        .font(.system(size: 11, weight: .medium))
-                        .foregroundColor(.secondary)
-                    ProgressView(value: Double(min(completed, total)), total: Double(total))
-                        .tint(.green)
+            // Row 3: levels + progress (fixed height so cards align)
+            Group {
+                if let completed = levelsCompleted, let total = totalLevels, total > 0 {
+                    HStack(spacing: 8) {
+                        Text("Levels \(completed)/\(total)")
+                            .font(.system(size: 11, weight: .medium))
+                            .foregroundColor(.secondary)
+                        ProgressView(value: Double(min(completed, total)), total: Double(total))
+                            .tint(.green)
+                    }
+                } else {
+                    Color.clear.frame(height: 0)
                 }
             }
+            .frame(height: 20)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(14)
+        .frame(maxWidth: .infinity, minHeight: Self.minCardHeight, alignment: .leading)
+        .padding(Self.cardPadding)
         .background {
             RoundedRectangle(cornerRadius: 16)
                 .fill(.ultraThinMaterial)
