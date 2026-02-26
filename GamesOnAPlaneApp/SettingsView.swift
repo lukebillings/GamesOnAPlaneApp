@@ -128,8 +128,6 @@ private struct SettingsRow<Trailing: View>: View {
 
     var body: some View {
         SettingsRowContent(icon: icon, title: title, trailing: trailing)
-            .padding(.horizontal, 16)
-            .padding(.vertical, 12)
     }
 }
 
