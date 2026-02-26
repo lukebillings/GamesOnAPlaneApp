@@ -2,98 +2,144 @@
 //  LostAndFoundView.swift
 //  GamesOnAPlaneApp
 //
-//  Find the items! Memory match with French-themed pairs.
-//  Grid shows for 3 seconds, then tap to find matching pairs. Gets harder each level.
+//  Level select and gameplay for Lost and Found. Find the matching pairs!
 //
 
 import SwiftUI
 
-// MARK: - French theme symbols (pairs)
-// No alcohol or pork-based items (e.g. wine, beer, bacon, sausage).
-
-private let frenchThemeSymbols: [String] = ["🥐", "🧀", "🥖", "🗼", "🍎", "🎭", "🇫🇷", "☕"]
-
-// MARK: - Card model
-
-struct LostAndFoundCard: Identifiable {
-    let id: UUID
-    let symbol: String
-    var isRevealed: Bool
-    var isMatched: Bool
-}
-
-// MARK: - Level config (grid gets bigger = harder)
-
-struct LostAndFoundLevel {
-    let rows: Int
-    let columns: Int
-    var pairCount: Int { (rows * columns) / 2 }
-}
-
-// MARK: - Lost And Found View
-
 struct LostAndFoundView: View {
-    var onMessage: ((String) -> Void)?
-
-    @State private var level: Int = 1
+    @Environment(\.dismiss) private var dismiss
+    @State private var currentLevel: LostAndFoundLevel?
     @State private var cards: [LostAndFoundCard] = []
     @State private var previewPhase: Bool = true
-    @State private var previewDone: Bool = false
     @State private var firstSelectedId: UUID?
     @State private var secondSelectedId: UUID?
     @State private var canTap: Bool = false
     @State private var showWin: Bool = false
-    @State private var starsEarnedThisRound: Int = 0
+    @State private var starsEarned: Int = 0
     @State private var countdown: Int = 3
     @AppStorage("lostAndFoundStarsTotal") private var totalStars: Int = 0
     @AppStorage("starBalance") private var starBalance: Int = 0
-
-    /// Harder levels award more stars (level 1 = 1, level 2 = 2, level 3 = 3).
-    private func starsForLevel(_ level: Int) -> Int {
-        min(max(level, 1), 3)
-    }
-
-    private var currentLevelConfig: LostAndFoundLevel {
-        switch level {
-        case 1: return LostAndFoundLevel(rows: 2, columns: 3)
-        case 2: return LostAndFoundLevel(rows: 2, columns: 4)
-        case 3: return LostAndFoundLevel(rows: 3, columns: 4)
-        default: return LostAndFoundLevel(rows: 3, columns: 4)
-        }
-    }
+    @AppStorage("lostAndFoundLevelUnlocked") private var levelUnlocked: Int = 1
 
     var body: some View {
-        VStack(spacing: 0) {
-            header
-                .padding(.horizontal, 16)
-                .padding(.top, 12)
-                .padding(.bottom, 4)
-            if previewPhase {
-                previewOverlay
-                    .padding(.bottom, 4)
+        NavigationStack {
+            Group {
+                if let level = currentLevel {
+                    playView(level: level)
+                } else {
+                    levelSelectView
+                }
             }
-            gridView
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-        }
-        .padding(.bottom, 16)
-        .onAppear { startLevel() }
-        .alert("Found them all!", isPresented: $showWin) {
-            Button("Next level") { advanceLevel() }
-            Button("Play again", role: .cancel) { startLevel() }
-        } message: {
-            Text("You earned \(starsEarnedThisRound) ⭐ (Total: \(totalStars) ⭐). Ready for a harder grid?")
+            .navigationTitle("Lost and Found")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                if currentLevel != nil {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button("Levels") {
+                            exitLevel()
+                        }
+                    }
+                }
+            }
+            .alert("Found them all!", isPresented: $showWin) {
+                Button("Next level") {
+                    showWin = false
+                    if let level = currentLevel, level.id < LostAndFoundLevel.totalLevels,
+                       let next = LostAndFoundLevel.level(level.id + 1), next.id <= levelUnlocked {
+                        startLevel(next)
+                    } else {
+                        exitLevel()
+                    }
+                }
+                Button("Levels", role: .cancel) {
+                    showWin = false
+                    exitLevel()
+                }
+            } message: {
+                Text("You earned \(starsEarned) ⭐ (\(totalStars) / \(LostAndFoundLevel.maxPossibleStars) stars total)")
+            }
         }
     }
 
-    private var header: some View {
+    // MARK: - Level select
+
+    private var levelSelectView: some View {
+        ScrollView {
+            VStack(spacing: 12) {
+                Text("Memorize the grid, then find the pairs!")
+                    .font(.system(size: 15, weight: .medium))
+                    .foregroundColor(.secondary)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal)
+                Text("\(totalStars) / \(LostAndFoundLevel.maxPossibleStars) ⭐")
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundColor(.secondary)
+
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 72))], spacing: 12) {
+                    ForEach(LostAndFoundLevel.allLevels) { level in
+                        levelButton(level)
+                    }
+                }
+                .padding(.horizontal, 20)
+                .padding(.bottom, 40)
+            }
+            .padding(.top, 16)
+        }
+        .background(Color(.systemGroupedBackground))
+    }
+
+    private func levelButton(_ level: LostAndFoundLevel) -> some View {
+        let unlocked = level.id <= levelUnlocked
+        return Button {
+            startLevel(level)
+        } label: {
+            VStack(spacing: 4) {
+                Text("\(level.id)")
+                    .font(.system(size: 22, weight: .bold))
+                Text("\(level.stars) ⭐")
+                    .font(.system(size: 11, weight: .medium))
+                    .foregroundColor(.secondary)
+            }
+            .frame(width: 72, height: 72)
+            .background(
+                RoundedRectangle(cornerRadius: 12)
+                    .fill(unlocked ? Color.primary.opacity(0.06) : Color.primary.opacity(0.03))
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 12)
+                    .strokeBorder(unlocked ? Color.primary.opacity(0.15) : Color.primary.opacity(0.08), lineWidth: 1)
+            )
+            .foregroundColor(unlocked ? .primary : .secondary)
+        }
+        .buttonStyle(.plain)
+        .disabled(!unlocked)
+    }
+
+    // MARK: - Play
+
+    private func playView(level: LostAndFoundLevel) -> some View {
+        VStack(spacing: 0) {
+            header(level: level)
+            if previewPhase {
+                Text("Remember where each item is! \(countdown)s")
+                    .font(.system(size: 14, weight: .medium))
+                    .foregroundColor(.orange)
+                    .padding(8)
+            }
+            gridView(level: level)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+    }
+
+    private func header(level: LostAndFoundLevel) -> some View {
         HStack {
-            Text("Level \(level)")
+            Text("Level \(level.id)")
                 .font(.system(size: 18, weight: .semibold))
                 .foregroundColor(.secondary)
             Spacer()
             HStack(spacing: 4) {
                 Text("⭐")
-                    .font(.system(size: 18))
                 Text("\(totalStars)")
                     .font(.system(size: 16, weight: .bold))
                     .foregroundColor(.secondary)
@@ -109,19 +155,14 @@ struct LostAndFoundView: View {
                     .foregroundColor(.secondary)
             }
         }
-        .padding(.horizontal, 4)
+        .padding(.horizontal, 16)
+        .padding(.top, 12)
+        .padding(.bottom, 4)
     }
 
-    private var previewOverlay: some View {
-        Text("Remember where each item is!")
-            .font(.system(size: 14, weight: .medium))
-            .foregroundColor(.secondary)
-            .padding(8)
-    }
-
-    private var gridView: some View {
-        let config = currentLevelConfig
-        return GeometryReader { geo in
+    private func gridView(level: LostAndFoundLevel) -> some View {
+        GeometryReader { geo in
+            let config = level
             let spacing: CGFloat = 12
             let totalSpacingW = spacing * CGFloat(config.columns - 1)
             let totalSpacingH = spacing * CGFloat(config.rows - 1)
@@ -172,39 +213,31 @@ struct LostAndFoundView: View {
         .opacity(card.isMatched ? 0.6 : 1)
     }
 
-    private func startLevel() {
-        let config = currentLevelConfig
-        let symbols = Array(frenchThemeSymbols.prefix(config.pairCount))
+    private func startLevel(_ level: LostAndFoundLevel) {
+        currentLevel = level
+        let symbols = Array(lostAndFoundSymbols.prefix(level.pairCount))
         var pairSymbols: [String] = []
         for s in symbols {
             pairSymbols.append(s)
             pairSymbols.append(s)
         }
         pairSymbols.shuffle()
-
-        cards = pairSymbols.enumerated().map { _, sym in
+        cards = pairSymbols.map { sym in
             LostAndFoundCard(id: UUID(), symbol: sym, isRevealed: false, isMatched: false)
         }
         previewPhase = true
-        previewDone = false
         canTap = false
         firstSelectedId = nil
         secondSelectedId = nil
         countdown = 3
-
+        showWin = false
         startPreviewCountdown()
     }
 
     private func startPreviewCountdown() {
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
-            countdown = 2
-        }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
-            countdown = 1
-        }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
-            endPreview()
-        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1) { countdown = 2 }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2) { countdown = 1 }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 3) { endPreview() }
     }
 
     private func endPreview() {
@@ -223,7 +256,6 @@ struct LostAndFoundView: View {
             secondSelectedId = card.id
             revealCard(card.id)
             checkMatch()
-            return
         }
     }
 
@@ -245,10 +277,7 @@ struct LostAndFoundView: View {
                 if let i = cards.firstIndex(where: { $0.id == a }) { cards[i].isMatched = true }
                 if let j = cards.firstIndex(where: { $0.id == b }) { cards[j].isMatched = true }
                 if cards.allSatisfy({ $0.isMatched }) {
-                    starsEarnedThisRound = starsForLevel(level)
-                    totalStars += starsEarnedThisRound
-                    starBalance += starsEarnedThisRound
-                    showWin = true
+                    completeLevel()
                 }
             } else {
                 if let i = cards.firstIndex(where: { $0.id == a }) { cards[i].isRevealed = false }
@@ -260,9 +289,21 @@ struct LostAndFoundView: View {
         }
     }
 
-    private func advanceLevel() {
-        level = min(level + 1, 3)
-        startLevel()
+    private func completeLevel() {
+        guard let level = currentLevel else { return }
+        starsEarned = level.stars
+        totalStars += level.stars
+        starBalance += level.stars
+        if level.id >= levelUnlocked && level.id < LostAndFoundLevel.totalLevels {
+            levelUnlocked = level.id + 1
+        }
+        showWin = true
+    }
+
+    private func exitLevel() {
+        currentLevel = nil
+        cards = []
+        showWin = false
     }
 }
 

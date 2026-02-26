@@ -58,7 +58,7 @@ struct LuggageSortView: View {
                     .foregroundColor(.secondary)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal)
-                Text("Total stars: \(totalStars) ⭐")
+                Text("\(totalStars) / \(LuggageSortLevel.maxPossibleStars) ⭐")
                     .font(.system(size: 14, weight: .semibold))
                     .foregroundColor(.secondary)
 

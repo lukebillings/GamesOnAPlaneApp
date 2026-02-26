@@ -28,9 +28,6 @@ struct HomeView: View {
                 .frame(height: topBarHeight)
                 .frame(maxWidth: .infinity)
                 .background(Color.white)
-                .overlay(alignment: .bottom) {
-                    Rectangle().fill(Color.primary.opacity(0.08)).frame(height: 1)
-                }
 
             Group {
                 switch selectedMenuTab {
@@ -73,7 +70,9 @@ struct HomeView: View {
 
             Spacer(minLength: 60)
 
-            RealityView { content in
+            GeometryReader { _ in
+                ZStack(alignment: .topLeading) {
+                    RealityView { content in
                     let pivot = Entity()
                     pivot.name = "pivot"
                     pivot.position = .zero
@@ -114,25 +113,29 @@ struct HomeView: View {
                         let spin = simd_quatf(angle: Float(rotation.radians), axis: [0, 1, 0])
                         pivot.orientation = tilt * spin
                     }
+                } placeholder: {
+                    Color.clear
                 }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .padding(.top, 20)
-                .gesture(
-                    DragGesture()
-                        .onChanged { value in
-                            baseRotation += .degrees(Double(value.translation.width - dragPreviousTranslation) * 0.5)
-                            dragPreviousTranslation = value.translation.width
-                        }
-                        .onEnded { _ in
-                            dragPreviousTranslation = 0
-                        }
-                )
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .gesture(
+                        DragGesture()
+                            .onChanged { value in
+                                baseRotation += .degrees(Double(value.translation.width - dragPreviousTranslation) * 0.5)
+                                dragPreviousTranslation = value.translation.width
+                            }
+                            .onEnded { _ in
+                                dragPreviousTranslation = 0
+                            }
+                    )
+                }
                 .onReceive(Timer.publish(every: 1/30, on: .main, in: .common).autoconnect()) { _ in
                     autoRotationDegrees += autoSpinDegreesPerSecond / 30
                 }
-
-                Spacer(minLength: 20)
             }
+            .padding(.top, 50)
+
+            Spacer(minLength: 20)
+        }
     }
 }
 

@@ -17,6 +17,8 @@ struct GameItem: Identifiable {
     let subtitle: String
     let place: String
     let icon: String
+    /// Estimated time to complete (e.g. "~2 hr", "~45 min"). Nil for open-ended games.
+    let estimatedTimeToComplete: String?
     /// If non-nil, tapping the card navigates to this game.
     let gameKind: GameKind?
 }
@@ -25,6 +27,7 @@ struct GameItem: Identifiable {
 
 enum GameKind: String, CaseIterable, Identifiable, Hashable {
     case luggageSort = "Luggage Sort"
+    case runwayPuzzle = "Runway Puzzle"
     case cloudCanvas = "Cloud Canvas"
     case destinationDash = "Destination Dash"
     case lostAndFound = "Lost and Found"
@@ -34,6 +37,7 @@ enum GameKind: String, CaseIterable, Identifiable, Hashable {
     var subtitle: String {
         switch self {
         case .luggageSort: return "Fit all the luggage into the plane hold!"
+        case .runwayPuzzle: return "Slide planes so the target reaches the exit!"
         case .cloudCanvas: return "Free draw with colors, brushes & pencils"
         case .destinationDash: return "Save the sushi before it falls!"
         case .lostAndFound: return "Find the items!"
@@ -43,6 +47,7 @@ enum GameKind: String, CaseIterable, Identifiable, Hashable {
     var startMessage: String {
         switch self {
         case .luggageSort: return "Pack the hold—fit every piece!"
+        case .runwayPuzzle: return "Clear the runway—slide planes to the exit!"
         case .cloudCanvas: return "Time to create something beautiful!"
         case .destinationDash: return "We need your help! Save the sushi!"
         case .lostAndFound: return "Memorize the grid, then find the pairs!"
@@ -62,7 +67,18 @@ enum GameRegistry {
             subtitle: "Fit different shaped luggage into the plane hold",
             place: "London",
             icon: "💼",
+            estimatedTimeToComplete: "~2 hr",
             gameKind: .luggageSort
+        ),
+        GameItem(
+            id: "runway-puzzle",
+            name: "Runway Puzzle",
+            gameType: "Sliding puzzle",
+            subtitle: "Slide planes so the target plane reaches the exit",
+            place: "Dubai",
+            icon: "🛩️",
+            estimatedTimeToComplete: "~2 hr",
+            gameKind: .runwayPuzzle
         ),
         GameItem(
             id: "lost-and-found",
@@ -71,6 +87,7 @@ enum GameRegistry {
             subtitle: "Find the items! Match French-themed pairs.",
             place: "Paris",
             icon: "🔍",
+            estimatedTimeToComplete: "~1 hr",
             gameKind: .lostAndFound
         ),
         GameItem(
@@ -80,6 +97,7 @@ enum GameRegistry {
             subtitle: "Save the sushi (and apples!) before they fall!",
             place: "Tokyo",
             icon: "🍣",
+            estimatedTimeToComplete: "~45 min",
             gameKind: .destinationDash
         ),
         GameItem(
@@ -89,6 +107,7 @@ enum GameRegistry {
             subtitle: "Free draw with colors, brushes & pencils",
             place: "Sydney",
             icon: "🎨",
+            estimatedTimeToComplete: nil,
             gameKind: .cloudCanvas
         ),
     ]

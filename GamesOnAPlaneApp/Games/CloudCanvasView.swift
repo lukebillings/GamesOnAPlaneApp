@@ -125,8 +125,9 @@ struct CloudCanvasView: View {
 
     private var canvasArea: some View {
         GeometryReader { geo in
+            let canvasFrame = CGRect(origin: .zero, size: geo.size)
             ZStack {
-                // Sky-style background
+                // Sky-style background (the canvas)
                 RoundedRectangle(cornerRadius: 16)
                     .fill(
                         LinearGradient(
@@ -143,20 +144,29 @@ struct CloudCanvasView: View {
                             .strokeBorder(Color.primary.opacity(0.15), lineWidth: 1)
                     )
 
-                // All strokes
+                // All strokes (drawn in canvas space)
                 ForEach(strokes) { stroke in
                     strokePath(stroke, in: geo.size)
                 }
-                // Current stroke while drawing
                 if let stroke = currentStroke {
                     strokePath(stroke, in: geo.size)
                 }
             }
-            .contentShape(Rectangle())
+            .clipShape(RoundedRectangle(cornerRadius: 16))
+            .contentShape(RoundedRectangle(cornerRadius: 16))
             .gesture(
                 DragGesture(minimumDistance: 0)
                     .onChanged { value in
                         let loc = value.location
+                        guard canvasFrame.contains(loc) else {
+                            if currentStroke != nil {
+                                if var s = currentStroke, let last = s.points.last, canvasFrame.contains(last) {
+                                    currentStroke = nil
+                                    strokes.append(s)
+                                }
+                            }
+                            return
+                        }
                         if currentStroke == nil {
                             currentStroke = DrawStroke(
                                 points: [loc],

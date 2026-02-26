@@ -112,26 +112,72 @@ struct LuggageSortLevel: Identifiable {
 
     var gridCells: Int { gridSize * gridSize }
 
-    static let totalLevels = 10
+    static let totalLevels = 50
 
     static func level(_ n: Int) -> LuggageSortLevel? {
+        guard n >= 1, n <= totalLevels else { return nil }
+        let stars: Int = n <= 16 ? 1 : (n <= 33 ? 2 : 3)
         switch n {
-        case 1: return LuggageSortLevel(id: 1, gridSize: 3, pieces: [.small, .small, .square], stars: 1)                           // 8 ≤ 9
-        case 2: return LuggageSortLevel(id: 2, gridSize: 4, pieces: [.small, .square, .lShape], stars: 1)                          // 10 ≤ 16
-        case 3: return LuggageSortLevel(id: 3, gridSize: 4, pieces: [.small, .small, .square, .lShape], stars: 1)                  // 12 ≤ 16
-        case 4: return LuggageSortLevel(id: 4, gridSize: 4, pieces: [.small, .square, .square, .lShape], stars: 2)                   // 14 ≤ 16
-        case 5: return LuggageSortLevel(id: 5, gridSize: 4, pieces: [.small, .small, .square, .lShape, .lShape], stars: 2)         // 16 ≤ 16
-        case 6: return LuggageSortLevel(id: 6, gridSize: 5, pieces: [.square, .square, .lShape, .lShape, .line3], stars: 2)         // 19 ≤ 25
-        case 7: return LuggageSortLevel(id: 7, gridSize: 5, pieces: [.small, .square, .lShape, .lShape, .line3, .line3], stars: 2) // 20 ≤ 25
-        case 8: return LuggageSortLevel(id: 8, gridSize: 5, pieces: [.square, .square, .lShape, .lShape, .line3, .rect23], stars: 3) // 25 ≤ 25
-        case 9: return LuggageSortLevel(id: 9, gridSize: 5, pieces: [.small, .small, .square, .lShape, .lShape, .line3, .rect23], stars: 3) // 25 ≤ 25
-        case 10: return LuggageSortLevel(id: 10, gridSize: 6, pieces: [.square, .square, .lShape, .lShape, .line3, .line3, .rect23, .rect23], stars: 3) // 34 ≤ 36
-        default: return nil
+        case 1: return LuggageSortLevel(id: 1, gridSize: 3, pieces: [.small, .small, .square], stars: 1)
+        case 2: return LuggageSortLevel(id: 2, gridSize: 4, pieces: [.small, .square, .lShape], stars: 1)
+        case 3: return LuggageSortLevel(id: 3, gridSize: 4, pieces: [.small, .small, .square, .lShape], stars: 1)
+        case 4: return LuggageSortLevel(id: 4, gridSize: 4, pieces: [.small, .square, .square, .lShape], stars: 2)
+        case 5: return LuggageSortLevel(id: 5, gridSize: 4, pieces: [.small, .small, .square, .lShape, .lShape], stars: 2)
+        case 6: return LuggageSortLevel(id: 6, gridSize: 5, pieces: [.square, .square, .lShape, .lShape, .line3], stars: 2)
+        case 7: return LuggageSortLevel(id: 7, gridSize: 5, pieces: [.small, .square, .lShape, .lShape, .line3, .line3], stars: 2)
+        case 8: return LuggageSortLevel(id: 8, gridSize: 5, pieces: [.square, .square, .lShape, .lShape, .line3, .rect23], stars: 3)
+        case 9: return LuggageSortLevel(id: 9, gridSize: 5, pieces: [.small, .small, .square, .lShape, .lShape, .line3, .rect23], stars: 3)
+        case 10: return LuggageSortLevel(id: 10, gridSize: 6, pieces: [.square, .square, .lShape, .lShape, .line3, .line3, .rect23, .rect23], stars: 3)
+        default: return Self.generatedLevel(id: n, stars: stars)
         }
+    }
+
+    private static let generatedPiecesByGrid: [Int: [[LuggagePieceKind]]] = [
+        4: [
+            [.small, .small, .square, .lShape],
+            [.small, .square, .square, .lShape],
+            [.small, .small, .square, .lShape, .lShape],
+            [.square, .square, .lShape, .line3],
+            [.small, .square, .lShape, .lShape, .line3],
+            [.small, .square, .square, .lShape, .line3],
+        ],
+        5: [
+            [.square, .square, .lShape, .lShape, .line3],
+            [.small, .square, .lShape, .lShape, .line3, .line3],
+            [.square, .square, .lShape, .line3, .rect23],
+            [.small, .small, .square, .lShape, .line3, .rect23],
+            [.square, .lShape, .lShape, .line3, .line3, .rect23],
+            [.small, .square, .square, .lShape, .line3, .rect23],
+        ],
+        6: [
+            [.square, .square, .lShape, .lShape, .line3, .line3, .rect23],
+            [.small, .square, .lShape, .lShape, .line3, .rect23, .rect23],
+            [.square, .square, .lShape, .line3, .line3, .rect23, .rect23],
+            [.small, .small, .square, .lShape, .line3, .rect23, .rect23],
+            [.square, .square, .lShape, .lShape, .line3, .line3, .rect23, .rect23],
+            [.small, .square, .lShape, .lShape, .line3, .line3, .rect23, .rect23],
+        ]
+    ]
+
+    private static func generatedLevel(id: Int, stars: Int) -> LuggageSortLevel? {
+        let gridSize: Int
+        switch id {
+        case 11...18: gridSize = 4
+        case 19...28: gridSize = 5
+        default: gridSize = 6
+        }
+        let options = generatedPiecesByGrid[gridSize] ?? [[.small, .square]]
+        let pieces = options[(id - 1) % options.count]
+        return LuggageSortLevel(id: id, gridSize: gridSize, pieces: pieces, stars: stars)
     }
 
     static var allLevels: [LuggageSortLevel] {
         (1...totalLevels).compactMap { level($0) }
+    }
+
+    /// Total stars if every level is completed with max stars.
+    static var maxPossibleStars: Int {
+        allLevels.reduce(0) { $0 + $1.stars }
     }
 }
 

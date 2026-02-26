@@ -27,8 +27,6 @@ private let shopCatalog: [ShopItem] = [
     ShopItem(id: "rocket", name: "Rocket", emoji: "🚀", price: 20),
     ShopItem(id: "ufo", name: "UFO", emoji: "🛸", price: 30),
     ShopItem(id: "stars", name: "Starfield", emoji: "✨", price: 12),
-    ShopItem(id: "rainbow", name: "Rainbow", emoji: "🌈", price: 18),
-    ShopItem(id: "aurora", name: "Aurora", emoji: "🌌", price: 22),
 ]
 
 // MARK: - Shop view
