@@ -11,10 +11,8 @@ import SwiftUI
 
 struct ShopView: View {
     @AppStorage("starBalance") private var starBalance: Int = 0
-    /// Comma-separated: all orbiter ids unlocked for testing by default
-    @AppStorage("shopUnlockedIds") private var unlockedIdsString: String = "cloud,moon,sun,satellite,ufo"
-    /// Comma-separated: which orbiters are visible orbiting Earth (toggle on/off)
-    @AppStorage("orbiterVisibleIds") private var visibleIdsString: String = "cloud,moon,sun,satellite,ufo"
+    @AppStorage("shopUnlockedIds") private var unlockedIdsString: String = ""
+    @AppStorage("orbiterVisibleIds") private var visibleIdsString: String = ""
 
     private var unlockedIds: Set<String> {
         Set(unlockedIdsString.split(separator: ",").map(String.init).filter { !$0.isEmpty })
@@ -51,17 +49,7 @@ struct ShopView: View {
                     .foregroundColor(.secondary)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 24)
-                    .padding(.bottom, 12)
-
-                Button {
-                    let allIds = EarthOrbiters.all.map(\.id).sorted().joined(separator: ",")
-                    unlockedIdsString = allIds
-                    visibleIdsString = allIds
-                } label: {
-                    Label("Unlock all items", systemImage: "lock.open.fill")
-                        .font(.system(size: 15, weight: .medium))
-                }
-                .padding(.bottom, 20)
+                    .padding(.bottom, 20)
 
                 LazyVStack(spacing: 16) {
                     ForEach(EarthOrbiters.all) { item in

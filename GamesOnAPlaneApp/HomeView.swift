@@ -10,8 +10,8 @@ struct HomeView: View {
     @AppStorage("starBalance") private var starBalance: Int = 0
     @AppStorage("userDisplayName") private var userDisplayName: String = ""
     @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding: Bool = false
-    @AppStorage("shopUnlockedIds") private var unlockedIdsString: String = "cloud,moon,sun,satellite,ufo"
-    @AppStorage("orbiterVisibleIds") private var visibleIdsString: String = "cloud,moon,sun,satellite,ufo"
+    @AppStorage("shopUnlockedIds") private var unlockedIdsString: String = ""
+    @AppStorage("orbiterVisibleIds") private var visibleIdsString: String = ""
     @State private var baseRotation: Angle = .zero
     @State private var dragPreviousTranslation: CGFloat = 0
     @State private var autoRotationDegrees: Double = 0

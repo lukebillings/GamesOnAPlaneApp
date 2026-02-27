@@ -13,9 +13,9 @@ struct SettingsView: View {
     @Environment(\.requestReview) private var requestReview
     @Environment(\.openURL) private var openURL
 
-    private let termsURL = URL(string: "https://example.com/terms")!
-    private let privacyURL = URL(string: "https://example.com/privacy")!
-    private let attributionsURL = URL(string: "https://example.com/attributions")!
+    private let termsURL = URL(string: "https://lukebillings.github.io/GamesOnAPlaneApp/termsandconditions/index.html")!
+    private let privacyURL = URL(string: "https://lukebillings.github.io/GamesOnAPlaneApp/privacypolicy/index.html")!
+    private let attributionsURL = URL(string: "https://lukebillings.github.io/GamesOnAPlaneApp/attributions/index.html")!
 
     var body: some View {
         VStack(spacing: 0) {
