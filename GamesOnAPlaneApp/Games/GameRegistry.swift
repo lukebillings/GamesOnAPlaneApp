@@ -83,6 +83,17 @@ enum GameRegistry {
         }
     }
 
+    /// Short instruction the mascot says at the top of a level (what to do).
+    static func levelInstruction(for kind: GameKind) -> String {
+        switch kind {
+        case .luggageSort: return "Drag pieces onto the grid, or tap to select then tap a cell. Tap a piece to rotate!"
+        case .runwayPuzzle: return "Tap a plane, then tap a direction to slide it. Get me to the exit!"
+        case .lostAndFound: return "Memorize where each item is, then find the matching pairs!"
+        case .destinationDash: return "Catch every piece before it hits the floor—don't miss any!"
+        case .cloudCanvas: return "Paint, doodle, or draw whatever you like!"
+        }
+    }
+
     /// All games shown on the Games list. Subtitles tell the story/background for each game.
     static let allGames: [GameItem] = [
         GameItem(

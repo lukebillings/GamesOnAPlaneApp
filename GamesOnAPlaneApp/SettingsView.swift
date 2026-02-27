@@ -7,7 +7,6 @@ import SwiftUI
 import StoreKit
 
 struct SettingsView: View {
-    @AppStorage("useDarkMode") private var useDarkMode = false
     @AppStorage("notificationsEnabled") private var notificationsEnabled = true
     @AppStorage("soundEffectsEnabled") private var soundEffectsEnabled = true
     @AppStorage("hapticFeedbackEnabled") private var hapticFeedbackEnabled = true
@@ -17,7 +16,6 @@ struct SettingsView: View {
     private let termsURL = URL(string: "https://example.com/terms")!
     private let privacyURL = URL(string: "https://example.com/privacy")!
     private let attributionsURL = URL(string: "https://example.com/attributions")!
-    private let appShareURL = URL(string: "https://apps.apple.com/app/games-on-a-plane/id000000000")!
 
     var body: some View {
         VStack(spacing: 0) {
@@ -30,10 +28,6 @@ struct SettingsView: View {
 
             List {
                 Section("Preferences") {
-                    SettingsRow(icon: "moon.fill", title: "Always use dark mode") {
-                        Toggle("", isOn: $useDarkMode)
-                            .labelsHidden()
-                    }
                     SettingsRow(icon: "bell.fill", title: "Notifications") {
                         Toggle("", isOn: $notificationsEnabled)
                             .labelsHidden()
@@ -49,19 +43,6 @@ struct SettingsView: View {
                 }
 
                 Section("Support") {
-                        ShareLink(
-                            item: appShareURL,
-                            subject: Text("Games on a Plane"),
-                            message: Text("Check out Games on a Plane!")
-                        ) {
-                            SettingsRowContent(icon: "square.and.arrow.up", title: "Share Games on a Plane") {
-                                Image(systemName: "chevron.right")
-                                    .font(.system(size: 14, weight: .semibold))
-                                    .foregroundColor(.secondary)
-                            }
-                        }
-                        .buttonStyle(.plain)
-
                         Button {
                             requestReview()
                         } label: {

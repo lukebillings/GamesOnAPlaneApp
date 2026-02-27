@@ -50,13 +50,7 @@ struct LuggageSortGridView: View {
 
             // Pieces to place (same cell size as on the board)
             if !unplaced.isEmpty {
-                VStack(spacing: 8) {
-                    Text("Drag pieces onto the grid, or tap to select then tap a cell. Tap a piece to rotate.")
-                        .font(.system(size: 12, weight: .medium))
-                        .foregroundColor(.secondary)
-                        .multilineTextAlignment(.center)
-                    pieceTray(cellSize: gridCellSize)
-                }
+                pieceTray(cellSize: gridCellSize)
             }
         }
     }

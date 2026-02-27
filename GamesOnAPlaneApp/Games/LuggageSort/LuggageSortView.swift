@@ -103,7 +103,12 @@ struct LuggageSortView: View {
     // MARK: - Play
 
     private func playView(level: LuggageSortLevel) -> some View {
-        LuggageSortGridView(
+        VStack(spacing: 0) {
+            MascotExplanationView(message: GameRegistry.levelInstruction(for: .luggageSort), mascotSize: 48)
+                .padding(.horizontal, 16)
+                .padding(.top, 12)
+                .padding(.bottom, 8)
+            LuggageSortGridView(
             level: level,
             placed: placed,
             unplaced: unplaced,
@@ -119,6 +124,8 @@ struct LuggageSortView: View {
                 selectedRotationIndex = (selectedRotationIndex + 1) % 4
             }
         )
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
         .background(Color(.systemGroupedBackground))
     }
 
@@ -143,9 +150,10 @@ struct LuggageSortView: View {
     private func completeLevel() {
         guard let level = currentLevel else { return }
         LuggageSortSound.playLevelComplete()
-        starsEarned = level.stars
-        totalStars += level.stars
-        starBalance += level.stars
+        let toAdd = max(0, min(level.stars, LuggageSortLevel.maxPossibleStars - totalStars))
+        starsEarned = toAdd
+        totalStars += toAdd
+        starBalance += toAdd
         if level.id >= levelUnlocked && level.id < LuggageSortLevel.totalLevels {
             levelUnlocked = level.id + 1
         }

@@ -255,7 +255,7 @@ struct CloudCanvasView: View {
         onMessage?("Sky cleared! Ready for a new masterpiece.")
     }
 
-    /// Award 1 star per full minute played this session, up to 100 total for Cloud Canvas.
+    /// Award 1 star per full minute played this session, up to 100 for Cloud Canvas (app total is 500 across all games).
     private func awardStarsForSession() {
         let elapsed = Date().timeIntervalSince(sessionStartTime)
         let fullMinutes = Int(elapsed) / 60

@@ -291,8 +291,8 @@ private struct GameCardHeroView: View {
 
     private var gradientColors: (Color, Color) {
         switch gameKind {
-        case .luggageSort: return (Color(red: 0.45, green: 0.55, blue: 0.7), Color(red: 0.35, green: 0.45, blue: 0.6))
-        case .runwayPuzzle: return (Color(red: 0.5, green: 0.5, blue: 0.55), Color(red: 0.35, green: 0.38, blue: 0.45))
+        case .luggageSort: return (Color(red: 0.4, green: 0.78, blue: 0.45), Color(red: 0.28, green: 0.62, blue: 0.35))
+        case .runwayPuzzle: return (Color(red: 1.0, green: 0.88, blue: 0.35), Color(red: 0.92, green: 0.75, blue: 0.25))
         case .lostAndFound: return (Color(red: 0.6, green: 0.5, blue: 0.65), Color(red: 0.45, green: 0.38, blue: 0.55))
         case .destinationDash: return (Color(red: 0.9, green: 0.4, blue: 0.35), Color(red: 0.75, green: 0.3, blue: 0.3))
         case .cloudCanvas: return (Color(red: 0.6, green: 0.78, blue: 1.0), Color(red: 0.45, green: 0.65, blue: 0.95))

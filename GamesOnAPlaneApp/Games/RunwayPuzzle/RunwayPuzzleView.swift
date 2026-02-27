@@ -90,13 +90,11 @@ struct RunwayPuzzleView: View {
     // MARK: - Play
 
     private func playView(level: RunwayPuzzleLevel) -> some View {
-        VStack(spacing: 16) {
-            Text("Tap a plane, then tap a direction to slide it")
-                .font(.system(size: 15, weight: .medium))
-                .foregroundColor(.secondary)
-                .multilineTextAlignment(.center)
-                .padding(.horizontal)
-
+        VStack(spacing: 0) {
+            MascotExplanationView(message: GameRegistry.levelInstruction(for: .runwayPuzzle), mascotSize: 48)
+                .padding(.horizontal, 16)
+                .padding(.top, 12)
+                .padding(.bottom, 8)
             gridView(level: level)
 
             HStack(spacing: 24) {
@@ -232,9 +230,10 @@ struct RunwayPuzzleView: View {
 
     private func completeLevel() {
         guard let level = currentLevel else { return }
-        starsEarned = level.stars
-        totalStars += level.stars
-        starBalance += level.stars
+        let toAdd = max(0, min(level.stars, RunwayPuzzleLevel.maxPossibleStars - totalStars))
+        starsEarned = toAdd
+        totalStars += toAdd
+        starBalance += toAdd
         if level.id >= levelUnlocked && level.id < RunwayPuzzleLevel.totalLevels {
             levelUnlocked = level.id + 1
         }

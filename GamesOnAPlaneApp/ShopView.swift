@@ -12,9 +12,9 @@ import SwiftUI
 struct ShopView: View {
     @AppStorage("starBalance") private var starBalance: Int = 0
     /// Comma-separated: all orbiter ids unlocked for testing by default
-    @AppStorage("shopUnlockedIds") private var unlockedIdsString: String = "cloud,moon,satellite,sun,ufo"
+    @AppStorage("shopUnlockedIds") private var unlockedIdsString: String = "cloud,moon,sun,satellite,ufo"
     /// Comma-separated: which orbiters are visible orbiting Earth (toggle on/off)
-    @AppStorage("orbiterVisibleIds") private var visibleIdsString: String = "cloud,moon,satellite,sun,ufo"
+    @AppStorage("orbiterVisibleIds") private var visibleIdsString: String = "cloud,moon,sun,satellite,ufo"
 
     private var unlockedIds: Set<String> {
         Set(unlockedIdsString.split(separator: ",").map(String.init).filter { !$0.isEmpty })

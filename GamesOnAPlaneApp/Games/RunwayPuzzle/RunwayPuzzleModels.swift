@@ -240,7 +240,6 @@ struct RunwayPuzzleLevel: Identifiable {
         (1...totalLevels).compactMap { level($0) }
     }
 
-    static var maxPossibleStars: Int {
-        allLevels.reduce(0) { $0 + $1.stars }
-    }
+    /// Total stars this game contributes to the app total (500 across all games).
+    static let maxPossibleStars = 100
 }

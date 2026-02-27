@@ -104,6 +104,10 @@ struct LostAndFoundView: View {
 
     private func playView(level: LostAndFoundLevel) -> some View {
         VStack(spacing: 0) {
+            MascotExplanationView(message: GameRegistry.levelInstruction(for: .lostAndFound), mascotSize: 48)
+                .padding(.horizontal, 16)
+                .padding(.top, 12)
+                .padding(.bottom, 4)
             header(level: level)
             if previewPhase {
                 Text("Remember where each item is! \(countdown)s")
@@ -275,9 +279,10 @@ struct LostAndFoundView: View {
 
     private func completeLevel() {
         guard let level = currentLevel else { return }
-        starsEarned = level.stars
-        totalStars += level.stars
-        starBalance += level.stars
+        let toAdd = max(0, min(level.stars, LostAndFoundLevel.maxPossibleStars - totalStars))
+        starsEarned = toAdd
+        totalStars += toAdd
+        starBalance += toAdd
         if level.id >= levelUnlocked && level.id < LostAndFoundLevel.totalLevels {
             levelUnlocked = level.id + 1
         }

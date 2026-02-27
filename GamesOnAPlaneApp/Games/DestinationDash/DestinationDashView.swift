@@ -184,10 +184,7 @@ struct DestinationDashView: View {
 
     private func instructionHeader(level: DestinationDashLevel) -> some View {
         VStack(spacing: 8) {
-            Text("Collect \(level.sushiToCollect) sushi! Don't miss any.")
-                .font(.system(size: 16, weight: .medium))
-                .foregroundColor(.primary)
-                .multilineTextAlignment(.center)
+            MascotExplanationView(message: GameRegistry.levelInstruction(for: .destinationDash), mascotSize: 48)
             HStack(spacing: 4) {
                 Text("\(collected)/\(level.sushiToCollect)")
                     .font(.system(size: 20, weight: .bold))
@@ -195,8 +192,9 @@ struct DestinationDashView: View {
                     .font(.system(size: 22))
             }
         }
-        .padding(.horizontal, 20)
-        .padding(.vertical, 12)
+        .padding(.horizontal, 16)
+        .padding(.top, 12)
+        .padding(.bottom, 8)
     }
 
     private func gameArea(size: CGSize, level: DestinationDashLevel) -> some View {
@@ -278,9 +276,10 @@ struct DestinationDashView: View {
 
     private func completeLevel() {
         guard let level = currentLevel else { return }
-        starsEarned = level.stars
-        totalStars += level.stars
-        starBalance += level.stars
+        let toAdd = max(0, min(level.stars, DestinationDashLevel.maxPossibleStars - totalStars))
+        starsEarned = toAdd
+        totalStars += toAdd
+        starBalance += toAdd
         if level.id >= levelUnlocked && level.id < DestinationDashLevel.totalLevels {
             levelUnlocked = level.id + 1
         }
