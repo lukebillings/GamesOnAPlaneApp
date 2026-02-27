@@ -194,7 +194,7 @@ struct OnboardingView: View {
         .padding(.horizontal, 20)
     }
 
-    // MARK: - Helpers
+// MARK: - Helpers
 
     private func togglePill(_ title: String, selected: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {

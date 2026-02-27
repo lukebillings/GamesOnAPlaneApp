@@ -11,11 +11,13 @@ import UIKit
 enum LuggageSortSound {
     /// Play when a piece is placed on the grid.
     static func playPiecePlaced() {
+        guard UserDefaults.standard.object(forKey: "soundEffectsEnabled") as? Bool ?? true else { return }
         AudioServicesPlaySystemSound(1104)
     }
 
     /// Play when the level is completed.
     static func playLevelComplete() {
+        guard UserDefaults.standard.object(forKey: "soundEffectsEnabled") as? Bool ?? true else { return }
         AudioServicesPlaySystemSound(1025)
     }
 

@@ -7,9 +7,13 @@ import SwiftUI
 import StoreKit
 
 struct SettingsView: View {
-    @AppStorage("notificationsEnabled") private var notificationsEnabled = true
+    @AppStorage("useSystemAppearance") private var useSystemAppearance = true
+    @AppStorage("useDarkMode") private var useDarkMode = false
+    @Environment(\.colorScheme) private var colorScheme
     @AppStorage("soundEffectsEnabled") private var soundEffectsEnabled = true
     @AppStorage("hapticFeedbackEnabled") private var hapticFeedbackEnabled = true
+    @AppStorage("shopUnlockedIds") private var unlockedIdsString: String = ""
+    @AppStorage("orbiterVisibleIds") private var visibleIdsString: String = ""
     @Environment(\.requestReview) private var requestReview
     @Environment(\.openURL) private var openURL
 
@@ -27,9 +31,31 @@ struct SettingsView: View {
                 .padding(.bottom, 16)
 
             List {
+                Section("Testing") {
+                    Button {
+                        let allIds = EarthOrbiters.all.map(\.id).sorted()
+                        unlockedIdsString = allIds.joined(separator: ",")
+                        visibleIdsString = allIds.joined(separator: ",")
+                    } label: {
+                        SettingsRowContent(icon: "globe.americas.fill", title: "Unlock all Earth orbiters") {
+                            Image(systemName: "chevron.right")
+                                .font(.system(size: 14, weight: .semibold))
+                                .foregroundColor(.secondary)
+                        }
+                    }
+                    .buttonStyle(.plain)
+                    .foregroundColor(.primary)
+                }
+
                 Section("Preferences") {
-                    SettingsRow(icon: "bell.fill", title: "Notifications") {
-                        Toggle("", isOn: $notificationsEnabled)
+                    SettingsRow(icon: "moon.fill", title: "Dark mode") {
+                        Toggle("", isOn: Binding(
+                            get: { useSystemAppearance ? (colorScheme == .dark) : useDarkMode },
+                            set: { newValue in
+                                useSystemAppearance = false
+                                useDarkMode = newValue
+                            }
+                        ))
                             .labelsHidden()
                     }
                     SettingsRow(icon: "speaker.wave.2.fill", title: "Sound effects") {

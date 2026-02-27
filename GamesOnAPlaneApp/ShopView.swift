@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import RealityKit
 
 // MARK: - Shop view
 
@@ -87,6 +88,49 @@ struct ShopView: View {
     }
 }
 
+// MARK: - 3D orbiter preview for shop card
+
+private struct OrbiterPreviewView: View {
+    let resourceName: String
+    /// Orbiter id (e.g. "moon") for special layout (e.g. moon rotated on its side).
+    let orbiterId: String
+
+    var body: some View {
+        RealityView { content in
+            guard let url = Bundle.main.url(forResource: resourceName, withExtension: "usdz") else { return }
+            guard let entity = try? await ModelEntity(contentsOf: url) else { return }
+            entity.components.remove(GroundingShadowComponent.self)
+            for child in entity.children {
+                child.components.remove(GroundingShadowComponent.self)
+            }
+            let bounds = entity.visualBounds(relativeTo: nil)
+            let extents = bounds.extents
+            let maxDim = max(extents.x, extents.y, extents.z)
+            if maxDim > 0 {
+                let baseScale: Float = 1.5 / maxDim
+                let scale: Float = orbiterId == "satellite" ? baseScale * 3 : baseScale
+                entity.scale = [scale, scale, scale]
+            }
+            entity.position = .zero
+            if orbiterId == "moon" {
+                entity.orientation = simd_quatf(angle: .pi / 2, axis: [1, 0, 0])
+            } else if orbiterId == "satellite" {
+                entity.orientation = simd_quatf(angle: .pi / 2, axis: [0, 1, 0])
+            }
+            content.add(entity)
+
+            let light = PointLight()
+            light.light.intensity = 6000
+            light.light.color = .white
+            light.position = SIMD3(0.4, 0.4, 0.6)
+            content.add(light)
+        } placeholder: {
+            ProgressView()
+                .tint(.white)
+        }
+    }
+}
+
 // MARK: - Today-style portrait shop card
 
 private struct ShopCard: View {
@@ -118,14 +162,14 @@ private struct ShopCard: View {
 
     private var cardContent: some View {
         VStack(alignment: .leading, spacing: 0) {
-            // Hero: large emoji on gradient
+            // Hero: 3D orbiter preview on gradient
             ZStack {
                 shopHeroGradient
-                Text(item.emoji)
-                    .font(.system(size: 72))
+                OrbiterPreviewView(resourceName: item.resourceName, orbiterId: item.id)
             }
             .frame(height: Self.heroHeight)
             .frame(maxWidth: .infinity)
+            .clipped()
 
             VStack(alignment: .leading, spacing: 8) {
                 Text(item.name)
@@ -149,12 +193,8 @@ private struct ShopCard: View {
             .padding(.top, 14)
             .padding(.bottom, 12)
 
-            // Footer: emoji icon + Buy / Owned
+            // Footer: Buy / Owned
             HStack(spacing: 12) {
-                Text(item.emoji)
-                    .font(.system(size: 28))
-                    .frame(width: 44, height: 44)
-                    .background(RoundedRectangle(cornerRadius: 10).fill(Color.primary.opacity(0.08)))
                 Text(isUnlocked ? "Owned" : "Buy")
                     .font(.system(size: 17, weight: .semibold))
                     .foregroundColor(isUnlocked ? .secondary : (canAfford ? .blue : .gray))

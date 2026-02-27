@@ -73,6 +73,7 @@ struct DestinationDashView: View {
         }
         .navigationTitle("Destination Dash")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbarBackground(.visible, for: .navigationBar)
         .toolbar {
             if currentLevel != nil {
                 ToolbarItem(placement: .cancellationAction) {

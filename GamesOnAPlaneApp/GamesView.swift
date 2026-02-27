@@ -74,6 +74,7 @@ struct GamesView: View {
             }
         }
         .background(Color(uiColor: .systemBackground))
+        .navigationBarTitleDisplayMode(.inline)
         .toolbar(.hidden, for: .navigationBar)
     }
 

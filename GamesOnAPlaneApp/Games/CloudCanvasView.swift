@@ -80,11 +80,17 @@ struct CloudCanvasView: View {
     @AppStorage("cloudCanvasStarsTotal") private var cloudCanvasStarsTotal: Int = 0
     @AppStorage("starBalance") private var starBalance: Int = 0
     @State private var sessionStartTime: Date = .distantPast
-    @State private var lastAwardedMinute: Int = 0
+    @State private var lastAwardedTenMinutes: Int = 0
     private static let maxCloudCanvasStars = 100
 
     var body: some View {
         VStack(spacing: 0) {
+            Text("Cloud Canvas")
+                .font(.system(size: 22, weight: .bold))
+                .foregroundColor(.primary)
+                .frame(maxWidth: .infinity)
+                .padding(.top, 4)
+                .padding(.bottom, 4)
             MascotExplanationView(message: GameRegistry.mascotExplanation(for: .cloudCanvas))
                 .padding(.horizontal, 12)
                 .padding(.bottom, 8)
@@ -95,7 +101,7 @@ struct CloudCanvasView: View {
         .padding(.vertical, 8)
         .onAppear {
             sessionStartTime = Date()
-            lastAwardedMinute = 0
+            lastAwardedTenMinutes = 0
         }
         .onDisappear {
             awardStarsForSession()
@@ -255,13 +261,13 @@ struct CloudCanvasView: View {
         onMessage?("Sky cleared! Ready for a new masterpiece.")
     }
 
-    /// Award 1 star per full minute played this session, up to 100 for Cloud Canvas (app total is 500 across all games).
+    /// Award 1 star per 10 full minutes played this session, up to 100 for Cloud Canvas (app total is 500 across all games).
     private func awardStarsForSession() {
         let elapsed = Date().timeIntervalSince(sessionStartTime)
-        let fullMinutes = Int(elapsed) / 60
-        let starsToAward = min(fullMinutes - lastAwardedMinute, Self.maxCloudCanvasStars - cloudCanvasStarsTotal)
+        let fullTenMinutes = Int(elapsed) / 600
+        let starsToAward = min(fullTenMinutes - lastAwardedTenMinutes, Self.maxCloudCanvasStars - cloudCanvasStarsTotal)
         if starsToAward > 0 {
-            lastAwardedMinute = fullMinutes
+            lastAwardedTenMinutes = fullTenMinutes
             cloudCanvasStarsTotal += starsToAward
             starBalance += starsToAward
         }

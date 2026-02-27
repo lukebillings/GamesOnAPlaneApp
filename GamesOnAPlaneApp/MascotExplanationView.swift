@@ -38,7 +38,8 @@ struct MascotExplanationView: View {
                 .font(.system(size: compact ? 14 : 15, weight: .medium))
                 .foregroundColor(.secondary)
                 .multilineTextAlignment(.leading)
-                .lineLimit(compact ? 3 : 5)
+                .lineLimit(compact ? 3 : nil)
+                .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, 14)
                 .padding(.vertical, 12)
                 .background {

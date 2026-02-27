@@ -71,9 +71,6 @@ struct HomeView: View {
                 Text("👋 Hi \(userDisplayName.isEmpty ? "there" : userDisplayName)!")
                     .font(.system(size: 28, weight: .bold))
                     .foregroundColor(.primary)
-                Text("Where to?")
-                    .font(.system(size: 22, weight: .medium))
-                    .foregroundColor(.secondary)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.leading, 24)

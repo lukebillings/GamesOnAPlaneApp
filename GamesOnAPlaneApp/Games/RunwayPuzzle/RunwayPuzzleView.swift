@@ -27,6 +27,7 @@ struct RunwayPuzzleView: View {
         }
         .navigationTitle("Runway Puzzle")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbarBackground(.visible, for: .navigationBar)
         .toolbar {
             if currentLevel != nil {
                 ToolbarItem(placement: .cancellationAction) {

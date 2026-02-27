@@ -79,7 +79,7 @@ enum GameRegistry {
         case .runwayPuzzle: return "We’re stuck! Mexico City’s tarmac is jammed and I can’t reach the runway. Slide the other planes out of the way so I can get through and take off—please!"
         case .lostAndFound: return "Oh no—after we landed in Paris, baggage claim is a total mess! Help me out: memorize where everything is, then find the matching pairs so we can reunite every lost item."
         case .destinationDash: return "Meal service to Tokyo has gone sideways and sushi and fruit are sliding off the trays! I really need you to catch every piece before it hits the floor. Ready?"
-        case .cloudCanvas: return "We’re cruising toward Sydney with nothing but sky outside. I thought you might like to paint the view, doodle, or draw whatever you imagine—your canvas, your adventure!"
+        case .cloudCanvas: return "Paint, doodle, or draw whatever you like. You earn 1 star every 10 minutes of drawing."
         }
     }
 
@@ -143,7 +143,7 @@ enum GameRegistry {
             subtitle: "Cruising above the clouds toward Sydney with nothing but sky outside. Paint the view, doodle, or draw whatever you imagine—your canvas, your adventure.",
             place: "Sydney",
             icon: "🎨",
-            estimatedTimeToComplete: nil,
+            estimatedTimeToComplete: "~100 min",
             gameKind: .cloudCanvas
         ),
     ]

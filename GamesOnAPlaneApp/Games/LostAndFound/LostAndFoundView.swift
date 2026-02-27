@@ -32,6 +32,7 @@ struct LostAndFoundView: View {
         }
         .navigationTitle("Lost and Found")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbarBackground(.visible, for: .navigationBar)
         .toolbar {
             if currentLevel != nil {
                 ToolbarItem(placement: .cancellationAction) {
