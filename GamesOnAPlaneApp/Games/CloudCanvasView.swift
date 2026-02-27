@@ -77,14 +77,32 @@ struct CloudCanvasView: View {
     @State private var selectedColor: Color = .blue
     @State private var selectedTool: CanvasToolType = .brush
     @State private var showClearConfirm = false
+    @AppStorage("cloudCanvasStarsTotal") private var cloudCanvasStarsTotal: Int = 0
+    @AppStorage("starBalance") private var starBalance: Int = 0
+    @State private var sessionStartTime: Date = .distantPast
+    @State private var lastAwardedMinute: Int = 0
+    private static let maxCloudCanvasStars = 100
 
     var body: some View {
         VStack(spacing: 0) {
+            MascotExplanationView(message: GameRegistry.mascotExplanation(for: .cloudCanvas))
+                .padding(.horizontal, 12)
+                .padding(.bottom, 8)
             toolBar
             colorBar
             canvasArea
         }
         .padding(.vertical, 8)
+        .onAppear {
+            sessionStartTime = Date()
+            lastAwardedMinute = 0
+        }
+        .onDisappear {
+            awardStarsForSession()
+        }
+        .onReceive(Timer.publish(every: 60, on: .main, in: .common).autoconnect()) { _ in
+            awardStarsForSession()
+        }
         .confirmationDialog("Clear sky?", isPresented: $showClearConfirm) {
             Button("Clear", role: .destructive) { clearCanvas() }
             Button("Cancel", role: .cancel) { }
@@ -235,6 +253,18 @@ struct CloudCanvasView: View {
         strokes = []
         currentStroke = nil
         onMessage?("Sky cleared! Ready for a new masterpiece.")
+    }
+
+    /// Award 1 star per full minute played this session, up to 100 total for Cloud Canvas.
+    private func awardStarsForSession() {
+        let elapsed = Date().timeIntervalSince(sessionStartTime)
+        let fullMinutes = Int(elapsed) / 60
+        let starsToAward = min(fullMinutes - lastAwardedMinute, Self.maxCloudCanvasStars - cloudCanvasStarsTotal)
+        if starsToAward > 0 {
+            lastAwardedMinute = fullMinutes
+            cloudCanvasStarsTotal += starsToAward
+            starBalance += starsToAward
+        }
     }
 }
 

@@ -49,31 +49,31 @@ struct LuggageSortView: View {
     // MARK: - Level select
 
     private var levelSelectView: some View {
-        ScrollView {
-            VStack(spacing: 12) {
-                Text("Fit all the luggage into the plane hold!")
-                    .font(.system(size: 15, weight: .medium))
-                    .foregroundColor(.secondary)
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal)
-                Text("\(totalStars) / \(LuggageSortLevel.maxPossibleStars) ⭐")
-                    .font(.system(size: 14, weight: .semibold))
-                    .foregroundColor(.secondary)
+        GeometryReader { geo in
+            let layout = LevelGridLayout(availableWidth: geo.size.width, availableHeight: geo.size.height, levelCount: LuggageSortLevel.allLevels.count)
+            ScrollView {
+                VStack(spacing: 12) {
+                    MascotExplanationView(message: GameRegistry.mascotExplanation(for: .luggageSort))
+                        .padding(.horizontal, 8)
+                    Text("\(totalStars) / \(LuggageSortLevel.maxPossibleStars) ⭐")
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundColor(.secondary)
 
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 72))], spacing: 12) {
-                    ForEach(LuggageSortLevel.allLevels) { level in
-                        levelButton(level)
+                    LazyVGrid(columns: layout.columns, spacing: layout.spacing) {
+                        ForEach(LuggageSortLevel.allLevels) { level in
+                            levelButton(level, cellSize: layout.cellSize)
+                        }
                     }
+                    .padding(.horizontal, layout.hPadding)
+                    .padding(.bottom, 40)
                 }
-                .padding(.horizontal, 20)
-                .padding(.bottom, 40)
+                .padding(.top, 16)
             }
-            .padding(.top, 16)
         }
         .background(Color(.systemGroupedBackground))
     }
 
-    private func levelButton(_ level: LuggageSortLevel) -> some View {
+    private func levelButton(_ level: LuggageSortLevel, cellSize: CGFloat) -> some View {
         let unlocked = level.id <= levelUnlocked
         return Button {
             startLevel(level)
@@ -85,7 +85,7 @@ struct LuggageSortView: View {
                     .font(.system(size: 11, weight: .medium))
                     .foregroundColor(.secondary)
             }
-            .frame(width: 72, height: 72)
+            .frame(width: cellSize, height: cellSize)
             .background(
                 RoundedRectangle(cornerRadius: 12)
                     .fill(unlocked ? Color.primary.opacity(0.06) : Color.primary.opacity(0.03))
@@ -178,6 +178,7 @@ struct LuggageSortView: View {
             ConfettiView(pieceCount: 80, duration: 4)
                 .ignoresSafeArea()
             VStack(spacing: 20) {
+                MascotExplanationView(message: "Well done!", mascotSize: 56, compact: true)
                 Text("Hold packed!")
                     .font(.system(size: 24, weight: .bold))
                 Text("You earned \(starsEarned) ⭐")

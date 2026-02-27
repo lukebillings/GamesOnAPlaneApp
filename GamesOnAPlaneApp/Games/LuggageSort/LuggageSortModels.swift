@@ -116,7 +116,7 @@ struct LuggageSortLevel: Identifiable {
 
     static func level(_ n: Int) -> LuggageSortLevel? {
         guard n >= 1, n <= totalLevels else { return nil }
-        let stars: Int = n <= 16 ? 1 : (n <= 33 ? 2 : 3)
+        let stars: Int = n <= 17 ? 1 : (n <= 33 ? 2 : 3)
         switch n {
         case 1: return LuggageSortLevel(id: 1, gridSize: 3, pieces: [.small, .small, .square], stars: 1)
         case 2: return LuggageSortLevel(id: 2, gridSize: 4, pieces: [.small, .square, .lShape], stars: 1)

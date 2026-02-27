@@ -8,6 +8,7 @@
 //
 
 import SwiftUI
+import UIKit
 
 enum LiquidMenuTab: String, CaseIterable {
     case home = "Home"
@@ -31,6 +32,7 @@ enum LiquidMenuTab: String, CaseIterable {
 
 struct LiquidMenuBar: View {
     @Binding var selectedTab: LiquidMenuTab
+    @AppStorage("hapticFeedbackEnabled") private var hapticFeedbackEnabled = true
 
     private let tabCount = LiquidMenuTab.allCases.count
 
@@ -79,6 +81,9 @@ struct LiquidMenuBar: View {
         HStack(spacing: 0) {
             ForEach(LiquidMenuTab.allCases, id: \.self) { tab in
                 Button {
+                    if hapticFeedbackEnabled {
+                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                    }
                     selectedTab = tab
                 } label: {
                     VStack(spacing: 6) {

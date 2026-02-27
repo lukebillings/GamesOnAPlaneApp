@@ -50,7 +50,7 @@ struct RunwayPuzzleLevel: Identifiable {
 
     static func level(_ n: Int) -> RunwayPuzzleLevel? {
         guard n >= 1, n <= totalLevels else { return nil }
-        let stars: Int = n <= 16 ? 1 : (n <= 33 ? 2 : 3)
+        let stars: Int = n <= 17 ? 1 : (n <= 33 ? 2 : 3)
         if n <= 10 {
             return predefinedLevel(id: n, stars: stars)
         }
@@ -60,10 +60,10 @@ struct RunwayPuzzleLevel: Identifiable {
     private static func predefinedLevel(id: Int, stars: Int) -> RunwayPuzzleLevel? {
         switch id {
         case 1:
+            // Move V blocker down from (0,2) to block target's path without overlap
             return RunwayPuzzleLevel(id: 1, rows: 4, cols: 4, exitRow: 1, exitCol: 3, planes: [
                 RunwayPlane(id: 0, row: 1, col: 0, isHorizontal: true, isTarget: true),
-                RunwayPlane(id: 1, row: 0, col: 0, isHorizontal: false, isTarget: false),
-                RunwayPlane(id: 2, row: 2, col: 0, isHorizontal: false, isTarget: false),
+                RunwayPlane(id: 1, row: 0, col: 2, isHorizontal: false, isTarget: false),
             ], stars: 1)
         case 2:
             return RunwayPuzzleLevel(id: 2, rows: 4, cols: 4, exitRow: 1, exitCol: 3, planes: [
@@ -81,15 +81,15 @@ struct RunwayPuzzleLevel: Identifiable {
         case 4:
             return RunwayPuzzleLevel(id: 4, rows: 4, cols: 5, exitRow: 1, exitCol: 4, planes: [
                 RunwayPlane(id: 0, row: 1, col: 0, isHorizontal: true, isTarget: true),
-                RunwayPlane(id: 1, row: 0, col: 0, isHorizontal: false, isTarget: false),
+                RunwayPlane(id: 1, row: 0, col: 2, isHorizontal: false, isTarget: false),
                 RunwayPlane(id: 2, row: 0, col: 3, isHorizontal: false, isTarget: false),
-                RunwayPlane(id: 3, row: 2, col: 2, isHorizontal: true, isTarget: false),
+                RunwayPlane(id: 3, row: 2, col: 3, isHorizontal: true, isTarget: false),
             ], stars: 2)
         case 5:
             return RunwayPuzzleLevel(id: 5, rows: 5, cols: 5, exitRow: 2, exitCol: 4, planes: [
                 RunwayPlane(id: 0, row: 2, col: 1, isHorizontal: true, isTarget: true),
                 RunwayPlane(id: 1, row: 0, col: 0, isHorizontal: false, isTarget: false),
-                RunwayPlane(id: 2, row: 1, col: 0, isHorizontal: true, isTarget: false),
+                RunwayPlane(id: 2, row: 1, col: 3, isHorizontal: false, isTarget: false),
                 RunwayPlane(id: 3, row: 3, col: 2, isHorizontal: false, isTarget: false),
                 RunwayPlane(id: 4, row: 4, col: 0, isHorizontal: true, isTarget: false),
             ], stars: 2)
@@ -156,7 +156,11 @@ struct RunwayPuzzleLevel: Identifiable {
             let idx = Int.random(in: 0..<moves.count, using: &rng)
             let (planeIndex, direction) = moves[idx]
             if let next = applyMove(planes: planes, planeIndex: planeIndex, direction: direction, rows: rows, cols: cols) {
-                planes = next
+                // Only accept the move if it doesn't create overlaps
+                let allCells = next.flatMap { $0.cells().map { "\($0.0),\($0.1)" } }
+                if Set(allCells).count == allCells.count {
+                    planes = next
+                }
             }
         }
         return planes

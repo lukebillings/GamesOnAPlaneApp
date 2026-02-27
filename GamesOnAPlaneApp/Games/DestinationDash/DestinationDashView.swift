@@ -91,31 +91,31 @@ struct DestinationDashView: View {
     // MARK: - Level select
 
     private var levelSelectView: some View {
-        ScrollView {
-            VStack(spacing: 12) {
-                Text("Collect all the sushi before one falls! Don't miss any.")
-                    .font(.system(size: 15, weight: .medium))
-                    .foregroundColor(.secondary)
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal)
-                Text("\(totalStars) / \(DestinationDashLevel.maxPossibleStars) ⭐")
-                    .font(.system(size: 14, weight: .semibold))
-                    .foregroundColor(.secondary)
+        GeometryReader { geo in
+            let layout = LevelGridLayout(availableWidth: geo.size.width, availableHeight: geo.size.height, levelCount: DestinationDashLevel.allLevels.count)
+            ScrollView {
+                VStack(spacing: 12) {
+                    MascotExplanationView(message: GameRegistry.mascotExplanation(for: .destinationDash))
+                        .padding(.horizontal, 8)
+                    Text("\(totalStars) / \(DestinationDashLevel.maxPossibleStars) ⭐")
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundColor(.secondary)
 
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 72))], spacing: 12) {
-                    ForEach(DestinationDashLevel.allLevels) { level in
-                        levelButton(level)
+                    LazyVGrid(columns: layout.columns, spacing: layout.spacing) {
+                        ForEach(DestinationDashLevel.allLevels) { level in
+                            levelButton(level, cellSize: layout.cellSize)
+                        }
                     }
+                    .padding(.horizontal, layout.hPadding)
+                    .padding(.bottom, 40)
                 }
-                .padding(.horizontal, 20)
-                .padding(.bottom, 40)
+                .padding(.top, 16)
             }
-            .padding(.top, 16)
         }
         .background(Color(.systemGroupedBackground))
     }
 
-    private func levelButton(_ level: DestinationDashLevel) -> some View {
+    private func levelButton(_ level: DestinationDashLevel, cellSize: CGFloat) -> some View {
         let unlocked = level.id <= levelUnlocked
         return Button {
             startLevel(level)
@@ -127,7 +127,7 @@ struct DestinationDashView: View {
                     .font(.system(size: 11, weight: .medium))
                     .foregroundColor(.secondary)
             }
-            .frame(width: 72, height: 72)
+            .frame(width: cellSize, height: cellSize)
             .background(
                 RoundedRectangle(cornerRadius: 12)
                     .fill(unlocked ? Color.primary.opacity(0.06) : Color.primary.opacity(0.03))
@@ -284,6 +284,7 @@ struct DestinationDashView: View {
         if level.id >= levelUnlocked && level.id < DestinationDashLevel.totalLevels {
             levelUnlocked = level.id + 1
         }
+        LuggageSortSound.playLevelComplete()
         showWin = true
         onMessage?("You collected all \(level.sushiToCollect) sushi! Great job!")
     }
@@ -299,7 +300,9 @@ struct DestinationDashView: View {
     private var winOverlay: some View {
         ZStack {
             Color.black.opacity(0.4).ignoresSafeArea()
+            ConfettiView(pieceCount: 80, duration: 4).ignoresSafeArea()
             VStack(spacing: 20) {
+                MascotExplanationView(message: "Well done!", mascotSize: 56, compact: true)
                 Text("Level complete!")
                     .font(.system(size: 24, weight: .bold))
                 Text("You earned \(starsEarned) ⭐")

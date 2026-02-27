@@ -16,6 +16,7 @@ struct SettingsView: View {
 
     private let termsURL = URL(string: "https://example.com/terms")!
     private let privacyURL = URL(string: "https://example.com/privacy")!
+    private let attributionsURL = URL(string: "https://example.com/attributions")!
     private let appShareURL = URL(string: "https://apps.apple.com/app/games-on-a-plane/id000000000")!
 
     var body: some View {
@@ -29,7 +30,7 @@ struct SettingsView: View {
 
             List {
                 Section("Preferences") {
-                    SettingsRow(icon: "moon.fill", title: "Dark mode") {
+                    SettingsRow(icon: "moon.fill", title: "Always use dark mode") {
                         Toggle("", isOn: $useDarkMode)
                             .labelsHidden()
                     }
@@ -88,6 +89,13 @@ struct SettingsView: View {
                             .foregroundColor(.secondary)
                     }
                     .onTapGesture { openURL(privacyURL) }
+
+                    SettingsRow(icon: "text.badge.checkmark", title: "Attributions") {
+                        Image(systemName: "chevron.right")
+                            .font(.system(size: 14, weight: .semibold))
+                            .foregroundColor(.secondary)
+                    }
+                    .onTapGesture { openURL(attributionsURL) }
                 }
             }
             .listStyle(.insetGrouped)

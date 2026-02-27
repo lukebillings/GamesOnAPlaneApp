@@ -42,31 +42,31 @@ struct RunwayPuzzleView: View {
     // MARK: - Level select
 
     private var levelSelectView: some View {
-        ScrollView {
-            VStack(spacing: 12) {
-                Text("Slide planes so the target plane reaches the exit!")
-                    .font(.system(size: 15, weight: .medium))
-                    .foregroundColor(.secondary)
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal)
-                Text("\(totalStars) / \(RunwayPuzzleLevel.maxPossibleStars) ⭐")
-                    .font(.system(size: 14, weight: .semibold))
-                    .foregroundColor(.secondary)
+        GeometryReader { geo in
+            let layout = LevelGridLayout(availableWidth: geo.size.width, availableHeight: geo.size.height, levelCount: RunwayPuzzleLevel.allLevels.count)
+            ScrollView {
+                VStack(spacing: 12) {
+                    MascotExplanationView(message: GameRegistry.mascotExplanation(for: .runwayPuzzle))
+                        .padding(.horizontal, 8)
+                    Text("\(totalStars) / \(RunwayPuzzleLevel.maxPossibleStars) ⭐")
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundColor(.secondary)
 
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 72))], spacing: 12) {
-                    ForEach(RunwayPuzzleLevel.allLevels) { level in
-                        levelButton(level)
+                    LazyVGrid(columns: layout.columns, spacing: layout.spacing) {
+                        ForEach(RunwayPuzzleLevel.allLevels) { level in
+                            levelButton(level, cellSize: layout.cellSize)
+                        }
                     }
+                    .padding(.horizontal, layout.hPadding)
+                    .padding(.bottom, 40)
                 }
-                .padding(.horizontal, 20)
-                .padding(.bottom, 40)
+                .padding(.top, 16)
             }
-            .padding(.top, 16)
         }
         .background(Color(.systemGroupedBackground))
     }
 
-    private func levelButton(_ level: RunwayPuzzleLevel) -> some View {
+    private func levelButton(_ level: RunwayPuzzleLevel, cellSize: CGFloat) -> some View {
         let unlocked = level.id <= levelUnlocked
         return Button {
             startLevel(level)
@@ -78,7 +78,7 @@ struct RunwayPuzzleView: View {
                     .font(.system(size: 11, weight: .medium))
                     .foregroundColor(.secondary)
             }
-            .frame(width: 72, height: 72)
+            .frame(width: cellSize, height: cellSize)
             .background(RoundedRectangle(cornerRadius: 12).fill(unlocked ? Color.primary.opacity(0.06) : Color.primary.opacity(0.03)))
             .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(unlocked ? Color.primary.opacity(0.15) : Color.primary.opacity(0.08), lineWidth: 1))
             .foregroundColor(unlocked ? .primary : .secondary)
@@ -92,7 +92,7 @@ struct RunwayPuzzleView: View {
     private func playView(level: RunwayPuzzleLevel) -> some View {
         VStack(spacing: 16) {
             Text("Tap a plane, then tap a direction to slide it")
-                .font(.system(size: 13, weight: .medium))
+                .font(.system(size: 15, weight: .medium))
                 .foregroundColor(.secondary)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal)
@@ -238,6 +238,7 @@ struct RunwayPuzzleView: View {
         if level.id >= levelUnlocked && level.id < RunwayPuzzleLevel.totalLevels {
             levelUnlocked = level.id + 1
         }
+        LuggageSortSound.playLevelComplete()
         showWin = true
     }
 
@@ -251,7 +252,9 @@ struct RunwayPuzzleView: View {
     private var winOverlay: some View {
         ZStack {
             Color.black.opacity(0.4).ignoresSafeArea()
+            ConfettiView(pieceCount: 80, duration: 4).ignoresSafeArea()
             VStack(spacing: 20) {
+                MascotExplanationView(message: "Well done!", mascotSize: 56, compact: true)
                 Text("Plane away!")
                     .font(.system(size: 24, weight: .bold))
                 Text("You earned \(starsEarned) ⭐")

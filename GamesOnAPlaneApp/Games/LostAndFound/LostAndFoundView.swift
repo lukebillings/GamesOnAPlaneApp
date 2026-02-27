@@ -41,53 +41,39 @@ struct LostAndFoundView: View {
                 }
             }
         }
-        .alert("Found them all!", isPresented: $showWin) {
-            Button("Next level") {
-                showWin = false
-                if let level = currentLevel, level.id < LostAndFoundLevel.totalLevels,
-                   let next = LostAndFoundLevel.level(level.id + 1), next.id <= levelUnlocked {
-                    startLevel(next)
-                } else {
-                    exitLevel()
-                }
-            }
-            Button("Levels", role: .cancel) {
-                showWin = false
-                exitLevel()
-            }
-        } message: {
-            Text("You earned \(starsEarned) ⭐ (\(totalStars) / \(LostAndFoundLevel.maxPossibleStars) stars total)")
+        .overlay {
+            if showWin { winOverlay }
         }
     }
 
     // MARK: - Level select
 
     private var levelSelectView: some View {
-        ScrollView {
-            VStack(spacing: 12) {
-                Text("Memorize the grid, then find the pairs!")
-                    .font(.system(size: 15, weight: .medium))
-                    .foregroundColor(.secondary)
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal)
-                Text("\(totalStars) / \(LostAndFoundLevel.maxPossibleStars) ⭐")
-                    .font(.system(size: 14, weight: .semibold))
-                    .foregroundColor(.secondary)
+        GeometryReader { geo in
+            let layout = LevelGridLayout(availableWidth: geo.size.width, availableHeight: geo.size.height, levelCount: LostAndFoundLevel.allLevels.count)
+            ScrollView {
+                VStack(spacing: 12) {
+                    MascotExplanationView(message: GameRegistry.mascotExplanation(for: .lostAndFound))
+                        .padding(.horizontal, 8)
+                    Text("\(totalStars) / \(LostAndFoundLevel.maxPossibleStars) ⭐")
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundColor(.secondary)
 
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 72))], spacing: 12) {
-                    ForEach(LostAndFoundLevel.allLevels) { level in
-                        levelButton(level)
+                    LazyVGrid(columns: layout.columns, spacing: layout.spacing) {
+                        ForEach(LostAndFoundLevel.allLevels) { level in
+                            levelButton(level, cellSize: layout.cellSize)
+                        }
                     }
+                    .padding(.horizontal, layout.hPadding)
+                    .padding(.bottom, 40)
                 }
-                .padding(.horizontal, 20)
-                .padding(.bottom, 40)
+                .padding(.top, 16)
             }
-            .padding(.top, 16)
         }
         .background(Color(.systemGroupedBackground))
     }
 
-    private func levelButton(_ level: LostAndFoundLevel) -> some View {
+    private func levelButton(_ level: LostAndFoundLevel, cellSize: CGFloat) -> some View {
         let unlocked = level.id <= levelUnlocked
         return Button {
             startLevel(level)
@@ -99,7 +85,7 @@ struct LostAndFoundView: View {
                     .font(.system(size: 11, weight: .medium))
                     .foregroundColor(.secondary)
             }
-            .frame(width: 72, height: 72)
+            .frame(width: cellSize, height: cellSize)
             .background(
                 RoundedRectangle(cornerRadius: 12)
                     .fill(unlocked ? Color.primary.opacity(0.06) : Color.primary.opacity(0.03))
@@ -295,7 +281,45 @@ struct LostAndFoundView: View {
         if level.id >= levelUnlocked && level.id < LostAndFoundLevel.totalLevels {
             levelUnlocked = level.id + 1
         }
+        LuggageSortSound.playLevelComplete()
         showWin = true
+    }
+
+    private var winOverlay: some View {
+        ZStack {
+            Color.black.opacity(0.4).ignoresSafeArea()
+            ConfettiView(pieceCount: 80, duration: 4).ignoresSafeArea()
+            VStack(spacing: 20) {
+                MascotExplanationView(message: "Well done!", mascotSize: 56, compact: true)
+                Text("Found them all!")
+                    .font(.system(size: 24, weight: .bold))
+                Text("You earned \(starsEarned) ⭐ (\(totalStars) / \(LostAndFoundLevel.maxPossibleStars) stars total)")
+                    .font(.system(size: 18, weight: .medium))
+                    .foregroundColor(.secondary)
+                    .multilineTextAlignment(.center)
+                HStack(spacing: 16) {
+                    Button("Next level") {
+                        showWin = false
+                        if let level = currentLevel, level.id < LostAndFoundLevel.totalLevels,
+                           let next = LostAndFoundLevel.level(level.id + 1), next.id <= levelUnlocked {
+                            startLevel(next)
+                        } else {
+                            exitLevel()
+                        }
+                    }
+                    .buttonStyle(.borderedProminent)
+                    Button("Levels") {
+                        showWin = false
+                        exitLevel()
+                    }
+                    .buttonStyle(.bordered)
+                }
+                .padding(.top, 8)
+            }
+            .padding(32)
+            .background(RoundedRectangle(cornerRadius: 20).fill(.regularMaterial))
+            .shadow(radius: 20)
+        }
     }
 
     private func exitLevel() {

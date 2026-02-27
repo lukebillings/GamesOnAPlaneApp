@@ -34,34 +34,34 @@ struct LuggageSortGridView: View {
     }
 
     private func gridBody(containerWidth: CGFloat, containerHeight: CGFloat) -> some View {
-        VStack(spacing: 20) {
+        let maxSideByHeight = (containerHeight * gridFractionOfHeight) - 40 - cellPadding * 2
+        let maxSideByWidth = containerWidth - 48 - cellPadding * 2
+        let side = min(maxSideByHeight, maxSideByWidth)
+        let gridCellSize = (side - cellPadding * CGFloat(level.gridSize + 1)) / CGFloat(level.gridSize)
+
+        return VStack(spacing: 20) {
             // Hold label + grid (top half of screen)
             VStack(spacing: 8) {
                 Text("Plane hold")
                     .font(.system(size: 16, weight: .semibold))
                     .foregroundColor(.secondary)
-                gridView(containerWidth: containerWidth, containerHeight: containerHeight)
+                gridView(side: side, cellSize: gridCellSize)
             }
 
-            // Pieces to place
+            // Pieces to place (same cell size as on the board)
             if !unplaced.isEmpty {
                 VStack(spacing: 8) {
                     Text("Drag pieces onto the grid, or tap to select then tap a cell. Tap a piece to rotate.")
                         .font(.system(size: 12, weight: .medium))
                         .foregroundColor(.secondary)
                         .multilineTextAlignment(.center)
-                    pieceTray(containerWidth: containerWidth)
+                    pieceTray(cellSize: gridCellSize)
                 }
             }
         }
     }
 
-    private func gridView(containerWidth: CGFloat, containerHeight: CGFloat) -> some View {
-        let maxSideByHeight = (containerHeight * gridFractionOfHeight) - 40 - cellPadding * 2
-        let maxSideByWidth = containerWidth - 48 - cellPadding * 2
-        let side = min(maxSideByHeight, maxSideByWidth)
-        let cellSize = (side - cellPadding * CGFloat(level.gridSize + 1)) / CGFloat(level.gridSize)
-
+    private func gridView(side: CGFloat, cellSize: CGFloat) -> some View {
         return ZStack(alignment: .topLeading) {
             RoundedRectangle(cornerRadius: 12)
                 .fill(.clear)
@@ -157,20 +157,22 @@ struct LuggageSortGridView: View {
         .onTapGesture { onRemove(piece) }
     }
 
-    private func pieceTray(containerWidth: CGFloat) -> some View {
-        let side = containerWidth - 48 - cellPadding * 2
-        let cellSize = (side - cellPadding * CGFloat(level.gridSize + 1)) / CGFloat(level.gridSize)
-        let trayCellSize = min(44, cellSize * 0.9)
+    private func pieceTray(cellSize: CGFloat) -> some View {
+        let maxPieceHeight = unplaced.map { kind in
+            let shape = kind.kind.shape
+            return max(shape.width, shape.height)
+        }.max() ?? 1
+        let trayHeight = CGFloat(maxPieceHeight) * (cellSize + cellPadding) + cellPadding + 24
 
         return ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 12) {
                 ForEach(unplaced, id: \.id) { item in
-                    pieceTrayItem(id: item.id, kind: item.kind, cellSize: trayCellSize, isSelected: selectedUnplacedId == item.id)
+                    pieceTrayItem(id: item.id, kind: item.kind, cellSize: cellSize, isSelected: selectedUnplacedId == item.id)
                 }
             }
             .padding(.horizontal, 8)
         }
-        .frame(height: 80)
+        .frame(height: trayHeight)
     }
 
     private func pieceTrayItem(id: UUID, kind: LuggagePieceKind, cellSize: CGFloat, isSelected: Bool) -> some View {
@@ -179,24 +181,27 @@ struct LuggageSortGridView: View {
         let cells = shape.cells()
         let w = shape.width
         let h = shape.height
-        let blockSize = min(cellSize / CGFloat(max(w, h)), 28)
+        let pieceWidth = CGFloat(w) * (cellSize + cellPadding) - cellPadding
+        let pieceHeight = CGFloat(h) * (cellSize + cellPadding) - cellPadding
+        let emojiSize = min(cellSize - 4, cellSize * 0.85)
 
-        return ZStack {
+        return ZStack(alignment: .topLeading) {
             RoundedRectangle(cornerRadius: 8)
                 .fill(isSelected ? Color.accentColor.opacity(0.2) : Color.primary.opacity(0.06))
                 .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(isSelected ? Color.accentColor : Color.primary.opacity(0.15), lineWidth: isSelected ? 2 : 1))
-                .frame(width: CGFloat(w) * blockSize + 16, height: CGFloat(h) * blockSize + 16)
+                .frame(width: pieceWidth + 16, height: pieceHeight + 16)
 
             ForEach(Array(cells.enumerated()), id: \.offset) { _, cell in
                 Text(kind.emoji)
-                    .font(.system(size: blockSize - 2))
-                    .frame(width: blockSize - 2, height: blockSize - 2)
+                    .font(.system(size: emojiSize))
+                    .frame(width: cellSize - 2, height: cellSize - 2)
                     .offset(
-                        x: CGFloat(cell.1) * blockSize - (CGFloat(w) * blockSize) / 2 + blockSize / 2,
-                        y: CGFloat(cell.0) * blockSize - (CGFloat(h) * blockSize) / 2 + blockSize / 2
+                        x: CGFloat(cell.1) * (cellSize + cellPadding) + 8,
+                        y: CGFloat(cell.0) * (cellSize + cellPadding) + 8
                     )
             }
         }
+        .frame(width: pieceWidth + 16, height: pieceHeight + 16, alignment: .topLeading)
         .onTapGesture {
             if isSelected {
                 onRotateSelected()

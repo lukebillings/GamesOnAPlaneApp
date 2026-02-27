@@ -38,7 +38,7 @@ struct HomeView: View {
             TopMenuBar(starScore: starBalance)
                 .frame(height: topBarHeight)
                 .frame(maxWidth: .infinity)
-                .background(Color.white)
+                .background(Color(uiColor: .systemBackground))
 
             Group {
                 switch selectedMenuTab {
@@ -53,11 +53,11 @@ struct HomeView: View {
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(Color.white)
+            .background(Color(uiColor: .systemBackground))
 
             LiquidMenuBar(selectedTab: $selectedMenuTab)
         }
-        .background(Color.white)
+        .background(Color(uiColor: .systemBackground))
         .ignoresSafeArea(edges: .bottom)
         .fullScreenCover(isPresented: Binding(get: { !hasCompletedOnboarding }, set: { _ in })) {
             OnboardingView()

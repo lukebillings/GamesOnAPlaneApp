@@ -36,6 +36,8 @@
 		A1000023 /* RunwayPuzzleModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000023 /* RunwayPuzzleModels.swift */; };
 		A1000024 /* RunwayPuzzleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000024 /* RunwayPuzzleView.swift */; };
 		A1000026 /* EarthOrbiters.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000026 /* EarthOrbiters.swift */; };
+		A1000027 /* LevelGridLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000027 /* LevelGridLayout.swift */; };
+		A1000028 /* MascotExplanationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000028 /* MascotExplanationView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -68,6 +70,8 @@
 		A2000023 /* RunwayPuzzleModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RunwayPuzzleModels.swift; sourceTree = "<group>"; };
 		A2000024 /* RunwayPuzzleView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RunwayPuzzleView.swift; sourceTree = "<group>"; };
 		A2000026 /* EarthOrbiters.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EarthOrbiters.swift; sourceTree = "<group>"; };
+		A2000027 /* LevelGridLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LevelGridLayout.swift; sourceTree = "<group>"; };
+		A2000028 /* MascotExplanationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MascotExplanationView.swift; sourceTree = "<group>"; };
 		A3000001 /* GamesOnAPlaneApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = GamesOnAPlaneApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -104,6 +108,7 @@
 				A2000002 /* HomeView.swift */,
 				A2000017 /* OnboardingView.swift */,
 				A2000018 /* ShopView.swift */,
+				A2000028 /* MascotExplanationView.swift */,
 				A2000003 /* LiquidMenuBar.swift */,
 				A2000004 /* GamesView.swift */,
 				A2000005 /* SettingsView.swift */,
@@ -126,6 +131,7 @@
 			isa = PBXGroup;
 			children = (
 				A2000007 /* GameRegistry.swift */,
+				A2000027 /* LevelGridLayout.swift */,
 				A2000014 /* CloudCanvasView.swift */,
 				A5000007 /* DestinationDash */,
 				A5000006 /* LostAndFound */,
@@ -269,6 +275,8 @@
 				A1000020 /* LostAndFoundView.swift in Sources */,
 				A1000023 /* RunwayPuzzleModels.swift in Sources */,
 				A1000024 /* RunwayPuzzleView.swift in Sources */,
+				A1000027 /* LevelGridLayout.swift in Sources */,
+				A1000028 /* MascotExplanationView.swift in Sources */,
 				A1000017 /* OnboardingView.swift in Sources */,
 				A1000018 /* ShopView.swift in Sources */,
 			);

@@ -25,7 +25,7 @@ struct DestinationDashLevel: Identifiable {
 
     static func level(_ n: Int) -> DestinationDashLevel? {
         guard n >= 1, n <= totalLevels else { return nil }
-        let stars: Int = n <= 16 ? 1 : (n <= 33 ? 2 : 3)
+        let stars: Int = n <= 17 ? 1 : (n <= 33 ? 2 : 3)
         let sushiToCollect = 3 + min(n, 25)
         let baseSpeed: CGFloat = 35 + CGFloat(min(n, 45)) * 1.2
         let spawnInterval: TimeInterval = max(0.45, 1.4 - Double(min(n, 40)) * 0.024)

@@ -63,9 +63,20 @@ struct ShopView: View {
                 }
                 .padding(.bottom, 20)
 
-                LazyVStack(spacing: 0) {
+                LazyVStack(spacing: 16) {
                     ForEach(EarthOrbiters.all) { item in
-                        shopRow(item: item)
+                        ShopCard(
+                            item: item,
+                            isUnlocked: unlockedIds.contains(item.id),
+                            canAfford: starBalance >= item.price,
+                            isVisible: visibleIds.contains(item.id),
+                            onToggleVisible: {
+                                var vis = visibleIds
+                                if vis.contains(item.id) { vis.remove(item.id) } else { vis.insert(item.id) }
+                                visibleIdsString = vis.sorted().joined(separator: ",")
+                            },
+                            onPurchase: { purchase(item) }
+                        )
                     }
                 }
                 .padding(.horizontal, 20)
@@ -73,69 +84,6 @@ struct ShopView: View {
             }
         }
         .background(Color(.systemGroupedBackground))
-    }
-
-    private func shopRow(item: EarthOrbiterItem) -> some View {
-        let isUnlocked = unlockedIds.contains(item.id)
-        let canAfford = starBalance >= item.price
-        let isVisibleBinding = visibleBinding(visibleIdsString: $visibleIdsString, id: item.id)
-
-        return VStack(spacing: 0) {
-            HStack(spacing: 14) {
-                Text(item.emoji)
-                    .font(.system(size: 36))
-                    .frame(width: 44, height: 44, alignment: .center)
-
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(item.name)
-                        .font(.system(size: 17, weight: .semibold))
-                        .foregroundColor(.primary)
-                    Text(isUnlocked ? "Owned" : "\(item.price) ⭐")
-                        .font(.system(size: 14))
-                        .foregroundColor(isUnlocked ? .secondary : .orange)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-
-                if isUnlocked {
-                    Image(systemName: "checkmark.circle.fill")
-                        .font(.system(size: 22))
-                        .foregroundColor(.green)
-                } else {
-                    Button {
-                        purchase(item)
-                    } label: {
-                        Text("Buy")
-                            .font(.system(size: 15, weight: .semibold))
-                            .foregroundColor(.white)
-                            .padding(.horizontal, 16)
-                            .padding(.vertical, 8)
-                            .background(Capsule().fill(canAfford ? Color.blue : Color.gray))
-                    }
-                    .disabled(!canAfford)
-                    .buttonStyle(.plain)
-                }
-            }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 12)
-
-            if isUnlocked {
-                HStack {
-                    Text("Show orbiting Earth")
-                        .font(.system(size: 13))
-                        .foregroundColor(.secondary)
-                    Spacer()
-                    Toggle("", isOn: isVisibleBinding)
-                        .labelsHidden()
-                }
-                .padding(.horizontal, 16)
-                .padding(.bottom, 12)
-            }
-        }
-        .background(
-            RoundedRectangle(cornerRadius: 12)
-                .fill(Color(.secondarySystemGroupedBackground))
-        )
-        .padding(.bottom, 8)
     }
 
     private func purchase(_ item: EarthOrbiterItem) {
@@ -148,6 +96,97 @@ struct ShopView: View {
         var vis = visibleIds
         vis.insert(item.id)
         visibleIdsString = vis.sorted().joined(separator: ",")
+    }
+}
+
+// MARK: - Today-style portrait shop card
+
+private struct ShopCard: View {
+    let item: EarthOrbiterItem
+    let isUnlocked: Bool
+    let canAfford: Bool
+    let isVisible: Bool
+    let onToggleVisible: () -> Void
+    let onPurchase: () -> Void
+
+    private static let heroHeight: CGFloat = 140
+    private static let cornerRadius: CGFloat = 20
+    private static let footerHeight: CGFloat = 56
+
+    var body: some View {
+        cardContent
+            .background(Color(.secondarySystemGroupedBackground))
+            .clipShape(RoundedRectangle(cornerRadius: Self.cornerRadius))
+            .overlay {
+                RoundedRectangle(cornerRadius: Self.cornerRadius)
+                    .strokeBorder(Color.primary.opacity(0.08), lineWidth: 1)
+            }
+            .shadow(color: .black.opacity(0.08), radius: 12, x: 0, y: 4)
+            .contentShape(Rectangle())
+            .onTapGesture {
+                if !isUnlocked && canAfford { onPurchase() }
+            }
+    }
+
+    private var cardContent: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            // Hero: large emoji on gradient
+            ZStack {
+                shopHeroGradient
+                Text(item.emoji)
+                    .font(.system(size: 72))
+            }
+            .frame(height: Self.heroHeight)
+            .frame(maxWidth: .infinity)
+
+            VStack(alignment: .leading, spacing: 8) {
+                Text(item.name)
+                    .font(.system(size: 22, weight: .bold))
+                    .foregroundColor(.primary)
+                Text(isUnlocked ? "Orbiting your Earth on the home screen" : "\(item.price) ⭐ to unlock")
+                    .font(.system(size: 15, weight: .regular))
+                    .foregroundColor(isUnlocked ? .secondary : .orange)
+                if isUnlocked {
+                    HStack {
+                        Text("Show orbiting Earth")
+                            .font(.system(size: 13))
+                            .foregroundColor(.secondary)
+                        Spacer()
+                        Toggle("", isOn: Binding(get: { isVisible }, set: { _ in onToggleVisible() }))
+                            .labelsHidden()
+                    }
+                }
+            }
+            .padding(.horizontal, 16)
+            .padding(.top, 14)
+            .padding(.bottom, 12)
+
+            // Footer: emoji icon + Buy / Owned
+            HStack(spacing: 12) {
+                Text(item.emoji)
+                    .font(.system(size: 28))
+                    .frame(width: 44, height: 44)
+                    .background(RoundedRectangle(cornerRadius: 10).fill(Color.primary.opacity(0.08)))
+                Text(isUnlocked ? "Owned" : "Buy")
+                    .font(.system(size: 17, weight: .semibold))
+                    .foregroundColor(isUnlocked ? .secondary : (canAfford ? .blue : .gray))
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal, 16)
+            .frame(height: Self.footerHeight)
+            .background(Color(.tertiarySystemGroupedBackground))
+        }
+    }
+
+    private var shopHeroGradient: LinearGradient {
+        LinearGradient(
+            colors: [
+                Color(red: 0.25, green: 0.35, blue: 0.5),
+                Color(red: 0.15, green: 0.22, blue: 0.35)
+            ],
+            startPoint: .topLeading,
+            endPoint: .bottomTrailing
+        )
     }
 }
 

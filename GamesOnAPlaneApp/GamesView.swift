@@ -9,6 +9,7 @@ import SwiftUI
 
 struct GamesView: View {
     private let games = GameRegistry.allGames
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @AppStorage("luggageSortLevelUnlocked") private var luggageLevelUnlocked: Int = 1
     @AppStorage("lostAndFoundLevelUnlocked") private var lostAndFoundLevelUnlocked: Int = 1
     @AppStorage("destinationDashLevelUnlocked") private var destinationDashLevelUnlocked: Int = 1
@@ -17,6 +18,7 @@ struct GamesView: View {
     @AppStorage("lostAndFoundStarsTotal") private var lostAndFoundStarsTotal: Int = 0
     @AppStorage("destinationDashStarsTotal") private var destinationDashStarsTotal: Int = 0
     @AppStorage("runwayPuzzleStarsTotal") private var runwayPuzzleStarsTotal: Int = 0
+    @AppStorage("cloudCanvasStarsTotal") private var cloudCanvasStarsTotal: Int = 0
 
     var body: some View {
         VStack(spacing: 0) {
@@ -28,14 +30,16 @@ struct GamesView: View {
                 .padding(.bottom, 16)
 
             ScrollView {
-                LazyVStack(spacing: 16) {
+                LazyVGrid(columns: gameGridColumns, spacing: 16) {
                     ForEach(games) { game in
                         if let kind = game.gameKind {
                             NavigationLink(destination: gameDestination(kind)) {
                                 GameCard(
+                                    gameKind: kind,
                                     name: game.name,
                                     gameType: game.gameType,
                                     subtitle: game.subtitle,
+                                    mascotExplanation: GameRegistry.mascotExplanation(for: kind),
                                     place: game.place,
                                     icon: game.icon,
                                     estimatedTimeToComplete: game.estimatedTimeToComplete,
@@ -48,9 +52,11 @@ struct GamesView: View {
                             .buttonStyle(.plain)
                         } else {
                             GameCard(
+                                gameKind: nil,
                                 name: game.name,
                                 gameType: game.gameType,
                                 subtitle: game.subtitle,
+                                mascotExplanation: nil,
                                 place: game.place,
                                 icon: game.icon,
                                 estimatedTimeToComplete: game.estimatedTimeToComplete,
@@ -67,8 +73,16 @@ struct GamesView: View {
                 .padding(.bottom, 100)
             }
         }
-        .background(Color.white)
+        .background(Color(uiColor: .systemBackground))
         .toolbar(.hidden, for: .navigationBar)
+    }
+
+    /// On iPad (regular width) use 2 columns so cards don't stretch; on iPhone use 1 column.
+    private var gameGridColumns: [GridItem] {
+        if horizontalSizeClass == .regular {
+            return [GridItem(.flexible(), spacing: 16), GridItem(.flexible(), spacing: 16)]
+        }
+        return [GridItem(.flexible())]
     }
 
     private func levelsCompleted(for kind: GameKind) -> Int? {
@@ -77,7 +91,7 @@ struct GamesView: View {
         case .runwayPuzzle: return max(0, runwayPuzzleLevelUnlocked - 1)
         case .lostAndFound: return max(0, lostAndFoundLevelUnlocked - 1)
         case .destinationDash: return max(0, destinationDashLevelUnlocked - 1)
-        case .cloudCanvas: return nil
+        case .cloudCanvas: return nil // no levels, time-based stars
         }
     }
 
@@ -97,7 +111,7 @@ struct GamesView: View {
         case .runwayPuzzle: return runwayPuzzleStarsTotal
         case .lostAndFound: return lostAndFoundStarsTotal
         case .destinationDash: return destinationDashStarsTotal
-        case .cloudCanvas: return nil
+        case .cloudCanvas: return cloudCanvasStarsTotal
         }
     }
 
@@ -107,7 +121,7 @@ struct GamesView: View {
         case .runwayPuzzle: return RunwayPuzzleLevel.maxPossibleStars
         case .lostAndFound: return LostAndFoundLevel.maxPossibleStars
         case .destinationDash: return DestinationDashLevel.maxPossibleStars
-        case .cloudCanvas: return nil
+        case .cloudCanvas: return 100
         }
     }
 
@@ -128,14 +142,19 @@ struct GamesView: View {
     }
 }
 
-private struct GameCard: View {
-    private static let cardPadding: CGFloat = 16
-    private static let iconSize: CGFloat = 40
-    private static let minCardHeight: CGFloat = 140
+// MARK: - Today-style portrait game card (App Store Today style)
 
+private struct GameCard: View {
+    private static let cardPadding: CGFloat = 0
+    private static let heroHeight: CGFloat = 168
+    private static let cornerRadius: CGFloat = 20
+    private static let footerHeight: CGFloat = 56
+
+    var gameKind: GameKind?
     let name: String
     let gameType: String
     let subtitle: String
+    var mascotExplanation: String?
     let place: String
     let icon: String
     var estimatedTimeToComplete: String?
@@ -145,76 +164,146 @@ private struct GameCard: View {
     var maxPossibleStars: Int?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            // Row 1: game icon + title + badge
-            HStack(alignment: .center, spacing: 12) {
-                Text(icon)
-                    .font(.system(size: 28))
-                    .frame(width: Self.iconSize, height: Self.iconSize, alignment: .center)
-                VStack(alignment: .leading, spacing: 4) {
-                    HStack(alignment: .center, spacing: 8) {
-                        Text(name)
-                            .font(.system(size: 17, weight: .bold))
-                            .foregroundColor(.primary)
-                        Text(gameType)
-                            .font(.system(size: 11, weight: .semibold))
-                            .foregroundColor(.secondary)
-                            .padding(.horizontal, 6)
-                            .padding(.vertical, 2)
-                            .background(Capsule().fill(Color.primary.opacity(0.08)))
-                    }
-                    Text(subtitle)
-                        .font(.system(size: 13, weight: .regular))
-                        .foregroundColor(.secondary)
-                        .lineLimit(2)
-                }
-                Spacer(minLength: 0)
-            }
+        VStack(alignment: .leading, spacing: 0) {
+            // Large hero image area (game-themed)
+            GameCardHeroView(gameKind: gameKind, icon: icon)
+                .frame(height: Self.heroHeight)
+                .frame(maxWidth: .infinity)
+                .clipped()
 
-            // Row 2: place, time (icon + value), stars — consistent layout
-            HStack(spacing: 12) {
-                Label(place, systemImage: "mappin")
-                    .font(.system(size: 12, weight: .medium))
-                    .foregroundColor(.secondary)
-                if let time = estimatedTimeToComplete {
-                    Label(time, systemImage: "clock.fill")
-                        .font(.system(size: 12, weight: .medium))
-                        .foregroundColor(.secondary)
-                }
-                if let earned = starsEarned, let maxStars = maxPossibleStars, maxStars > 0 {
-                    Label("\(earned)/\(maxStars)", systemImage: "star.fill")
+            VStack(alignment: .leading, spacing: 10) {
+                // Title + badge
+                HStack(alignment: .center, spacing: 8) {
+                    Text(name)
+                        .font(.system(size: 22, weight: .bold))
+                        .foregroundColor(.primary)
+                    Text(gameType)
                         .font(.system(size: 12, weight: .semibold))
                         .foregroundColor(.secondary)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 4)
+                        .background(Capsule().fill(Color.primary.opacity(0.1)))
                 }
+
+                // Subtitle (mascot message or plain)
+                Text(mascotExplanation ?? subtitle)
+                    .font(.system(size: 15, weight: .regular))
+                    .foregroundColor(.secondary)
+                    .lineLimit(1)
+                    .truncationMode(.tail)
+
+                // Stats: place (red pin), time (colorful clock), stars (yellow star), levels
+                VStack(alignment: .leading, spacing: 6) {
+                    HStack(spacing: 14) {
+                        HStack(spacing: 4) {
+                            Image(systemName: "mappin.circle.fill")
+                                .font(.system(size: 13))
+                                .foregroundColor(.red)
+                            Text(place)
+                                .font(.system(size: 13, weight: .medium))
+                                .foregroundColor(.secondary)
+                        }
+                        if let time = estimatedTimeToComplete {
+                            HStack(spacing: 4) {
+                                Image(systemName: "clock.fill")
+                                    .font(.system(size: 13))
+                                    .foregroundStyle(LinearGradient(colors: [.orange, .pink, .purple], startPoint: .topLeading, endPoint: .bottomTrailing))
+                                Text(time)
+                                    .font(.system(size: 13, weight: .medium))
+                                    .foregroundColor(.secondary)
+                            }
+                        }
+                        if let earned = starsEarned, let maxStars = maxPossibleStars, maxStars > 0 {
+                            HStack(spacing: 4) {
+                                Image(systemName: "star.fill")
+                                    .font(.system(size: 13))
+                                    .foregroundColor(.yellow)
+                                Text("\(earned)/\(maxStars)")
+                                    .font(.system(size: 13, weight: .semibold))
+                                    .foregroundColor(.secondary)
+                            }
+                        }
+                        if let completed = levelsCompleted, let total = totalLevels, total > 0 {
+                            Text("Levels \(completed)/\(total)")
+                                .font(.system(size: 12, weight: .medium))
+                                .foregroundColor(.secondary)
+                        }
+                    }
+                    if let earned = starsEarned, let maxStars = maxPossibleStars, maxStars > 0 {
+                        HStack(spacing: 8) {
+                            Text("Stars")
+                                .font(.system(size: 12, weight: .medium))
+                                .foregroundColor(.secondary)
+                            ProgressView(value: Double(min(earned, maxStars)), total: Double(maxStars))
+                                .tint(.green)
+                        }
+                    }
+                }
+            }
+            .padding(.horizontal, 16)
+            .padding(.top, 14)
+            .padding(.bottom, 12)
+
+            // Footer: "Play" (like App Store Get button)
+            HStack(spacing: 12) {
+                Text("Play")
+                    .font(.system(size: 17, weight: .semibold))
+                    .foregroundColor(.blue)
                 Spacer(minLength: 0)
             }
-
-            // Row 3: levels + progress (fixed height so cards align)
-            Group {
-                if let completed = levelsCompleted, let total = totalLevels, total > 0 {
-                    HStack(spacing: 8) {
-                        Text("Levels \(completed)/\(total)")
-                            .font(.system(size: 11, weight: .medium))
-                            .foregroundColor(.secondary)
-                        ProgressView(value: Double(min(completed, total)), total: Double(total))
-                            .tint(.green)
-                    }
-                } else {
-                    Color.clear.frame(height: 0)
-                }
-            }
-            .frame(height: 20)
+            .padding(.horizontal, 16)
+            .frame(height: Self.footerHeight)
+            .background(Color(.secondarySystemGroupedBackground))
         }
-        .frame(maxWidth: .infinity, minHeight: Self.minCardHeight, alignment: .leading)
-        .padding(Self.cardPadding)
-        .background {
-            RoundedRectangle(cornerRadius: 16)
-                .fill(.ultraThinMaterial)
-                .overlay {
-                    RoundedRectangle(cornerRadius: 16)
-                        .strokeBorder(Color.primary.opacity(0.08), lineWidth: 1)
-                }
-                .shadow(color: .black.opacity(0.06), radius: 8, x: 0, y: 4)
+        .background(Color(.secondarySystemGroupedBackground))
+        .clipShape(RoundedRectangle(cornerRadius: Self.cornerRadius))
+        .overlay {
+            RoundedRectangle(cornerRadius: Self.cornerRadius)
+                .strokeBorder(Color.primary.opacity(0.08), lineWidth: 1)
+        }
+        .shadow(color: .black.opacity(0.08), radius: 12, x: 0, y: 4)
+    }
+}
+
+// MARK: - Hero area (game-themed visual, no image assets)
+
+private struct GameCardHeroView: View {
+    let gameKind: GameKind?
+    let icon: String
+
+    var body: some View {
+        ZStack {
+            heroGradient
+            heroContent
+        }
+    }
+
+    private static let cornerRadius: CGFloat = 20
+
+    private var heroGradient: some View {
+        let (top, bottom) = gradientColors
+        return LinearGradient(
+            colors: [top, bottom],
+            startPoint: .topLeading,
+            endPoint: .bottomTrailing
+        )
+    }
+
+    private var gradientColors: (Color, Color) {
+        switch gameKind {
+        case .luggageSort: return (Color(red: 0.45, green: 0.55, blue: 0.7), Color(red: 0.35, green: 0.45, blue: 0.6))
+        case .runwayPuzzle: return (Color(red: 0.5, green: 0.5, blue: 0.55), Color(red: 0.35, green: 0.38, blue: 0.45))
+        case .lostAndFound: return (Color(red: 0.6, green: 0.5, blue: 0.65), Color(red: 0.45, green: 0.38, blue: 0.55))
+        case .destinationDash: return (Color(red: 0.9, green: 0.4, blue: 0.35), Color(red: 0.75, green: 0.3, blue: 0.3))
+        case .cloudCanvas: return (Color(red: 0.6, green: 0.78, blue: 1.0), Color(red: 0.45, green: 0.65, blue: 0.95))
+        case .none: return (Color(red: 0.5, green: 0.55, blue: 0.65), Color(red: 0.4, green: 0.45, blue: 0.55))
+        }
+    }
+
+    private var heroContent: some View {
+        ZStack {
+            Circle().fill(.white.opacity(0.3)).frame(width: 120, height: 120)
+            Text(icon).font(.system(size: 64))
         }
     }
 }
